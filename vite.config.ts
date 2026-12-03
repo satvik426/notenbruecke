@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 declare const process: { env: Record<string, string | undefined> };
 
 /**
- * GitHub Pages cannot set HTTP headers, so the Content Security Policy ships as a meta tag.
+ * The same policy is sent as a header by Cloudflare (public/_headers); the meta tag keeps it if the site is served elsewhere.
  * Build only: the dev server needs inline styles and a websocket for hot reload.
  * The app runs entirely in the browser, so it only ever needs its own files and Google Fonts.
  */
@@ -33,7 +33,7 @@ function securityMeta(): Plugin {
   };
 }
 
-// GitHub Pages serves the site from /<repo>/; the deploy workflow sets BASE_PATH.
+// Served from the domain root on Cloudflare; set BASE_PATH to serve from a sub-path.
 export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
   plugins: [react(), securityMeta()],

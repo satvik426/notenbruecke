@@ -6,7 +6,7 @@
 
 Indian Class XII marks to the German grade, and the route to a Bachelor's in Germany.
 
-[**Open the app**](https://satvik426.github.io/notenbruecke/) &nbsp; | &nbsp; [Conversion table](https://satvik426.github.io/notenbruecke/#/table) &nbsp; | &nbsp; [Method and sources](https://satvik426.github.io/notenbruecke/#/method)
+[**Open the app**](https://notenbruecke.satwiks409.workers.dev/) &nbsp; | &nbsp; [Conversion table](https://notenbruecke.satwiks409.workers.dev/#/table) &nbsp; | &nbsp; [Method and sources](https://notenbruecke.satwiks409.workers.dev/#/method)
 
 <br>
 
@@ -67,7 +67,7 @@ All rules live in [`src/engine/`](src/engine) as plain TypeScript, separate from
 
 ## Privacy
 
-Everything runs in the browser. There is no server, account or analytics, and marks never leave the device unless the user copies a share link. The site ships with a strict Content Security Policy, rebuilds saved and shared state from validated fields only, and deploys through a pinned, audited GitHub Actions workflow.
+Everything runs in the browser. There is no server, account or analytics, and marks never leave the device unless the user copies a share link. The site is served over HTTPS only with strict security headers (Content Security Policy, no framing, no referrer, no camera, microphone or location access), rebuilds saved and shared state from validated fields only, and every change passes a pinned, audited GitHub Actions check.
 
 ## Development
 
@@ -80,7 +80,7 @@ npm test        # rules engine tests
 npm run build   # production build in dist/
 ```
 
-Built with React, TypeScript and Vite. Every push to `main` is tested and deployed to GitHub Pages.
+Built with React, TypeScript and Vite. Every push to `main` is checked by GitHub Actions and deployed to Cloudflare Workers ([`wrangler.jsonc`](wrangler.jsonc)). The old GitHub Pages address forwards to the new one.
 
 ---
 
