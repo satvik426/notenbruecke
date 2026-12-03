@@ -9,7 +9,7 @@ type Route = "check" | "table" | "method";
 type Theme = "system" | "light" | "dark";
 
 const ROUTES: { id: Route; href: string; label: string; short: string; title: string }[] = [
-  { id: "check", href: "#/", label: "Eligibility check", short: "Check", title: "Notenbrücke" },
+  { id: "check", href: "#/", label: "Eligibility check", short: "Check", title: "Notenbrücke | Class XII marks to German grade" },
   { id: "table", href: "#/table", label: "Conversion table", short: "Table", title: "Conversion table | Notenbrücke" },
   { id: "method", href: "#/method", label: "Method and sources", short: "Method", title: "Method and sources | Notenbrücke" },
 ];
