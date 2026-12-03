@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://notenbruecke.satwiks409.workers.dev/sitemap.xml

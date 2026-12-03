@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DocumentChecklist } from "../components/check/DocumentChecklist";
 import { GradeTargets } from "../components/check/GradeTargets";
 import { HeroResult } from "../components/check/HeroResult";
@@ -14,6 +14,7 @@ import { UNIVERSITIES } from "../engine/universities";
 import { useFormState } from "../hooks/useFormState";
 import { DEFAULT_SUBJECTS, DEFAULTS, SavedState, SubjectRow } from "../savedState";
 import { encodeState } from "../share";
+import { prefersReducedMotion } from "../hooks/motion";
 
 const EXAMPLE_MARKS = [78, 88, 81, 74, 92];
 
@@ -21,6 +22,7 @@ interface Undo {
   id: number;
   message: string;
   previous: SavedState;
+  wasChecked: boolean;
 }
 
 export function CheckPage() {
@@ -28,20 +30,52 @@ export function CheckPage() {
   const [undo, setUndo] = useState<Undo | null>(null);
 
   const result = useMemo(() => assess(state), [state]);
+  // Results stay hidden until the student presses Check, unless they arrive with marks already
+  // filled in (a saved visit or a shared link). After that they follow every edit live.
+  const [checked, setChecked] = useState(() => result.routes !== null);
+  const [missing, setMissing] = useState(false);
+  const [revealCount, setRevealCount] = useState(0);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const inputsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!revealCount) return;
+    const el = resultsRef.current;
+    el?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    el?.focus({ preventScroll: true });
+  }, [revealCount]);
+
+  useEffect(() => { if (result.routes) setMissing(false); }, [result.routes]);
+
+  const check = () => {
+    if (!result.routes) {
+      setMissing(true);
+      inputsRef.current?.querySelector<HTMLInputElement>("input:not([type=checkbox]):not([type=radio])")?.focus();
+      return;
+    }
+    setChecked(true);
+    setRevealCount((n) => n + 1);
+  };
   const update = useCallback((patch: Partial<SavedState>) => setState((s) => ({ ...s, ...patch })), [setState]);
 
   /** Applies an edit that loses data, and offers a way back instead of asking first. */
   const withUndo = (message: string, next: SavedState) => {
-    setUndo({ id: Date.now(), message, previous: state });
+    setUndo({ id: Date.now(), message, previous: state, wasChecked: checked });
     setState(next);
   };
   const dismissUndo = useCallback(() => setUndo(null), []);
 
   const removeRow = (row: SubjectRow) =>
     withUndo(`Removed ${row.name || "a subject"}`, { ...state, subjects: state.subjects.filter((r) => r.id !== row.id) });
-  const reset = () => withUndo("Form cleared", { ...DEFAULTS, docs: state.docs });
-  const loadExample = () =>
+  const reset = () => {
+    withUndo("Form cleared", { ...DEFAULTS, docs: state.docs });
+    setChecked(false);
+  };
+  const loadExample = () => {
     update({ mode: "subjects", subjects: DEFAULT_SUBJECTS.map((row, i) => ({ ...row, marks: EXAMPLE_MARKS[i] })) });
+    setChecked(true);
+    setRevealCount((n) => n + 1);
+  };
 
   const shareUrl = () =>
     `${window.location.origin}${window.location.pathname}?r=${encodeState({ ...state, docs: [] })}#/`;
@@ -61,17 +95,31 @@ export function CheckPage() {
       <HeroResult result={result} nmin={state.nmin} />
 
       <div className="columns">
-        <div className="inputs no-print">
+        <div className="inputs no-print" ref={inputsRef}>
           <MarksheetStep state={state} result={result} update={update} onRemoveRow={removeRow} onReset={reset} />
           <StudyStep state={state} update={update} />
+          <div className="check-action">
+            <button className="primary" onClick={check} aria-describedby="check-hint">Check eligibility</button>
+            <p id="check-hint" className={missing ? "check-hint error" : "check-hint"} aria-live="polite">
+              {missing
+                ? "Enter the marks for at least one subject, or your overall percentage, first."
+                : checked ? "Results update as you change your details." : "Shows your routes, grade milestones, universities and documents."}
+            </p>
+          </div>
         </div>
 
-        <div className="results">
+        <div className="results" ref={resultsRef} tabIndex={-1} aria-label="Your results">
           {!routes ? (
             <section className="empty">
               <h2>Your routes appear here</h2>
-              <p>Enter your marks on the left, or switch to overall percentage if you already know it.</p>
+              <p>Enter your marks on the left, then press Check eligibility.</p>
               <button className="add" onClick={loadExample}>Try it with example marks</button>
+            </section>
+          ) : !checked ? (
+            <section className="empty">
+              <h2>Ready when you are</h2>
+              <p>Finish your details, then press Check eligibility to see your routes, grade milestones and a verdict for {UNIVERSITIES.length} universities.</p>
+              <button className="add" onClick={check}>Check eligibility</button>
             </section>
           ) : (
             <>
@@ -91,7 +139,7 @@ export function CheckPage() {
 
       {undo && (
         <Toast key={undo.id} message={undo.message} actionLabel="Undo" onDismiss={dismissUndo}
-          onAction={() => { setState(undo.previous); setUndo(null); }} />
+          onAction={() => { setState(undo.previous); setChecked(undo.wasChecked); setUndo(null); }} />
       )}
     </div>
   );
