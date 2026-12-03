@@ -21,7 +21,7 @@ German universities read Indian marks through the modified Bavarian formula, and
 
 ## Features
 
-| | |
+| Feature | What you get |
 | --- | --- |
 | **Grade conversion** | Subject marks or an overall percentage, truncated to one decimal as KMK requires, with the unrounded value shown |
 | **Entry routes** | Studienkolleg, one year of a Bachelor's in India, and JEE Advanced, each with a verdict and the reason |
