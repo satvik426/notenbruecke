@@ -3,6 +3,7 @@ import { CheckPage } from "./pages/CheckPage";
 import { TablePage } from "./pages/TablePage";
 import { MethodPage } from "./pages/MethodPage";
 import { CHECKED } from "./engine/sources";
+import { Logo } from "./components/Logo";
 
 type Route = "check" | "table" | "method";
 type Theme = "system" | "light" | "dark";
@@ -61,7 +62,10 @@ export function Shell() {
       <button className="skip" onClick={() => mainRef.current?.focus()}>Skip to content</button>
       <header className="topbar no-print">
         <div className="topbar-inner">
-          <a className="brand" href="#/">Notenbrücke</a>
+          <a className="brand" href="#/">
+            <Logo />
+            <span className="brand-name">Notenbrücke</span>
+          </a>
           <nav aria-label="Main">
             {ROUTES.map((r) => (
               <a key={r.id} href={r.href} aria-current={route === r.id ? "page" : undefined}>

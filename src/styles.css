@@ -322,7 +322,14 @@ main:focus { outline: none; }
 
 .topbar { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 5; }
 .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; min-height: 60px; }
-.topbar .brand { margin: 0; text-decoration: none; font-size: 20px; }
+.topbar .brand { margin: 0; text-decoration: none; font-size: 20px; display: inline-flex; align-items: center; gap: 10px; }
+.logo { flex: none; display: block; }
+.logo-tile, .logo-ring { fill: var(--stamp); }
+.logo-line, .logo-ring { stroke: var(--paper); }
+.logo-dot { fill: var(--paper); }
+.brand:hover .logo-line { animation: logo-draw 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes logo-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .brand:hover .logo-line { animation: none; } }
 .topbar nav { display: flex; gap: 4px; flex: 1; }
 .topbar nav a {
   color: var(--ink-soft); text-decoration: none; font-weight: 600; font-size: 16px;

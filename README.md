@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.svg" width="72" height="72" alt="">
+
 # Notenbrücke
 
 Indian Class XII marks to the German grade, and the route to a Bachelor's in Germany.
