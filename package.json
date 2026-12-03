@@ -1,9 +1,11 @@
 {
-  "name": "zeugnis-bridge",
+  "name": "notenbruecke",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
