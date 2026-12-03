@@ -1,4 +1,5 @@
 import { APS_MIN_PERCENT } from "../engine/eligibility";
+import { useTween } from "./useTween";
 
 interface Props {
   percentage: number | null;
@@ -16,7 +17,11 @@ const BOTTOM = 132;
  * Two aligned scales: Indian percentage (pass mark to 100) on top, German grade (4.0 to 1.0) below.
  * The formula is linear, so a straight vertical line joins them; truncation shows as a small offset.
  */
-export function Bridge({ percentage, nmin, grade, raw }: Props) {
+export function Bridge({ percentage: targetPct, nmin, grade: targetGrade, raw: targetRaw }: Props) {
+  // The marker glides with the headline grade; the accessible label always uses the exact values.
+  const percentage = useTween(targetPct);
+  const grade = useTween(targetGrade);
+  const raw = useTween(targetRaw);
   const x = (pct: number) => PAD + ((pct - nmin) / (100 - nmin)) * (W - 2 * PAD);
   const xGrade = (g: number) => PAD + ((4 - g) / 3) * (W - 2 * PAD);
   const pctTicks = [nmin, 40, 50, 60, 70, 80, 90, 100].filter((t, i, a) => t >= nmin && a.indexOf(t) === i);
@@ -26,8 +31,8 @@ export function Bridge({ percentage, nmin, grade, raw }: Props) {
 
   return (
     <svg className="bridge" viewBox={`0 0 ${W} 172`} role="img" aria-label={
-      inRange && grade !== null
-        ? `${percentage!.toFixed(2)} percent converts to German grade ${grade.toFixed(1)}`
+      targetPct !== null && targetGrade !== null
+        ? `${targetPct.toFixed(2)} percent converts to German grade ${targetGrade.toFixed(1)}`
         : "Scale from Indian percentage to German grade"
     }>
       <line x1={PAD} x2={W - PAD} y1={TOP} y2={TOP} className="track" />

@@ -81,9 +81,11 @@ export function Shell() {
       </header>
 
       <main id="main" ref={mainRef} tabIndex={-1}>
-        {route === "check" && <App />}
-        {route === "table" && <TablePage />}
-        {route === "method" && <MethodPage />}
+        <div className="view" key={route}>
+          {route === "check" && <App />}
+          {route === "table" && <TablePage />}
+          {route === "method" && <MethodPage />}
+        </div>
       </main>
 
       <footer className="site-footer">

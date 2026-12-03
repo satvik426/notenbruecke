@@ -1,53 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bridge } from "./components/Bridge";
 import { AnimatedGrade } from "./components/AnimatedGrade";
+import { ChoiceList } from "./components/ChoiceList";
 import { bavarian, overallPercentage, Subject } from "./engine/bavarian";
-import { BOARDS, BoardId, boardById } from "./engine/boards";
-import { FIELDS, FieldId, fieldById } from "./engine/fields";
-import { APS_MIN_PERCENT, evaluateRoutes, evaluateUniversity, GermanLevel, Profile, Status } from "./engine/eligibility";
+import { BOARDS, boardById } from "./engine/boards";
+import { FIELDS, fieldById } from "./engine/fields";
+import { APS_MIN_PERCENT, evaluateRoutes, evaluateUniversity, Profile, Status } from "./engine/eligibility";
 import { requiredDocuments } from "./engine/documents";
 import { UNIVERSITIES } from "./engine/universities";
 import { encodeState, takeSharedState } from "./share";
 import { nextSteps } from "./engine/nextSteps";
-
-interface SavedState {
-  board: BoardId;
-  nmin: number;
-  mode: "subjects" | "overall";
-  subjects: Subject[];
-  overall: string;
-  field: FieldId;
-  jeeAdvanced: boolean;
-  oneYearDone: boolean;
-  oneYearField: FieldId;
-  german: GermanLevel;
-  docs: string[];
-}
+import { DEFAULTS, DEFAULT_SUBJECTS, GERMAN_LEVELS, SavedState, sanitizeState } from "./savedState";
 
 const STORAGE_KEY = "notenbruecke:v1";
-const DEFAULT_SUBJECTS = ["English", "Mathematics", "Physics", "Chemistry", "Computer Science"].map((name) => ({ name, marks: NaN, max: 100 }));
-const DEFAULTS: SavedState = {
-  board: "nios", nmin: 33, mode: "subjects", subjects: DEFAULT_SUBJECTS, overall: "",
-  field: "tech", jeeAdvanced: false, oneYearDone: false, oneYearField: "tech", german: "none", docs: [],
-};
 
 function load(): SavedState {
+  // A shared link wins over saved progress, but never carries someone else's ticked documents.
   const shared = takeSharedState();
-  if (shared && BOARDS.some((b) => b.id === shared.board) && Array.isArray(shared.subjects)) {
-    return { ...DEFAULTS, ...(shared as Partial<SavedState>), docs: [] };
-  }
+  if (shared) return { ...sanitizeState(shared), docs: [] };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULTS;
-    const parsed = JSON.parse(raw, (_k, v) => (v === null ? NaN : v));
-    return { ...DEFAULTS, ...parsed };
+    return raw ? sanitizeState(JSON.parse(raw, (_k, v) => (v === null ? NaN : v))) : DEFAULTS;
   } catch {
     return DEFAULTS;
   }
 }
 
 const STATUS_TEXT: Record<Status, string> = { yes: "Open to you", confirm: "Open, with a condition", no: "Not open yet" };
-const LEVELS: GermanLevel[] = ["none", "A1", "A2", "B1", "B2", "C1"];
 
 export default function App() {
   const [s, setS] = useState<SavedState>(load);
@@ -155,15 +134,12 @@ export default function App() {
         <div className="inputs no-print">
           <section className="step">
             <h2><span className="step-no">1</span> Your marksheet</h2>
-            <label className="field">
-              <span>Board</span>
-              <select value={s.board} onChange={(e) => {
-                const b = boardById(e.target.value as BoardId);
-                setS((p) => ({ ...p, board: b.id, nmin: b.nmin }));
-              }}>
-                {BOARDS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </select>
-            </label>
+            <ChoiceList
+              legend="Board"
+              value={s.board}
+              onChange={(id) => setS((p) => ({ ...p, board: id, nmin: boardById(id).nmin }))}
+              options={BOARDS.map((b) => ({ value: b.id, label: b.name, tag: `Pass ${b.nmin}%` }))}
+            />
             <p className="hint">{board.note}</p>
             <label className="field narrow">
               <span>Pass mark (%)</span>
@@ -212,19 +188,19 @@ export default function App() {
 
           <section className="step">
             <h2><span className="step-no">2</span> What you want to study</h2>
-            <label className="field">
-              <span>Subject area</span>
-              <select value={s.field} onChange={(e) => set("field", e.target.value as FieldId)}>
-                {FIELDS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-              </select>
-            </label>
-            <p className="hint">For example: {fieldById(s.field).examples}.</p>
-            <label className="field narrow">
-              <span>German level</span>
-              <select value={s.german} onChange={(e) => set("german", e.target.value as GermanLevel)}>
-                {LEVELS.map((l) => <option key={l} value={l}>{l === "none" ? "None yet" : l}</option>)}
-              </select>
-            </label>
+            <ChoiceList
+              legend="Subject area"
+              value={s.field}
+              onChange={(v) => set("field", v)}
+              options={FIELDS.map((f) => ({ value: f.id, label: f.name, detail: f.examples, tag: `${f.uniCourse} course` }))}
+            />
+            <ChoiceList
+              legend="German level"
+              layout="chips"
+              value={s.german}
+              onChange={(v) => set("german", v)}
+              options={GERMAN_LEVELS.map((l) => ({ value: l, label: l === "none" ? "None yet" : l }))}
+            />
             <label className="check">
               <input type="checkbox" checked={s.jeeAdvanced} onChange={(e) => set("jeeAdvanced", e.target.checked)} />
               I passed JEE Advanced
@@ -234,12 +210,12 @@ export default function App() {
               I finished two semesters of a Bachelor's in India
             </label>
             {s.oneYearDone && (
-              <label className="field">
-                <span>Field of that Bachelor's</span>
-                <select value={s.oneYearField} onChange={(e) => set("oneYearField", e.target.value as FieldId)}>
-                  {FIELDS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-                </select>
-              </label>
+              <ChoiceList
+                legend="Field of that Bachelor's"
+                value={s.oneYearField}
+                onChange={(v) => set("oneYearField", v)}
+                options={FIELDS.map((f) => ({ value: f.id, label: f.name }))}
+              />
             )}
           </section>
         </div>
