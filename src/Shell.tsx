@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import App from "./App";
+import { CheckPage } from "./pages/CheckPage";
 import { TablePage } from "./pages/TablePage";
 import { MethodPage } from "./pages/MethodPage";
 import { CHECKED } from "./engine/sources";
@@ -82,7 +82,7 @@ export function Shell() {
 
       <main id="main" ref={mainRef} tabIndex={-1}>
         <div className="view" key={route}>
-          {route === "check" && <App />}
+          {route === "check" && <CheckPage />}
           {route === "table" && <TablePage />}
           {route === "method" && <MethodPage />}
         </div>

@@ -25,7 +25,8 @@ German universities read Indian marks through the modified Bavarian formula, and
 | --- | --- |
 | **Grade conversion** | Subject marks or an overall percentage, truncated to one decimal as KMK requires, with the unrounded value shown |
 | **Entry routes** | Studienkolleg, one year of a Bachelor's in India, and JEE Advanced, each with a verdict and the reason |
-| **University verdicts** | 26 universities, each matched to a Studienkolleg that teaches the right course for your subject area |
+| **Grade milestones** | The percentage and the exact number of extra marks needed for the APS minimum and for grades 2,5 to 1,0 |
+| **University verdicts** | 26 universities, each matched to a Studienkolleg that teaches the right course, searchable by name or city |
 | **Document checklist** | What to collect for APS and for the Studienkolleg or university, with progress saved in your browser |
 | **SOP starter** | A first paragraph for your statement of purpose, based on your board, grade and route |
 
@@ -60,7 +61,7 @@ A CBSE student with 423 of 500 marks has 84.60%. With a 33% pass mark the formul
 | JEE Advanced opens technical programmes directly; 70% rule unconfirmed | DAAD India, APS JEE leaflet | [`eligibility.ts`](src/engine/eligibility.ts) |
 | Studienkolleg locations and courses | studienkollegs.de register | [`universities.ts`](src/engine/universities.ts) |
 
-All rules live in [`src/engine/`](src/engine) as plain TypeScript, separate from the interface and covered by tests. When a rule changes, update the engine and the `CHECKED` date in [`sources.ts`](src/engine/sources.ts), then run `npm test`.
+All rules live in [`src/engine/`](src/engine) as plain TypeScript, separate from the interface and covered by tests. [`assess.ts`](src/engine/assess.ts) turns the form into every result in one pure pass, so the components only render. When a rule changes, update the engine and the `CHECKED` date in [`sources.ts`](src/engine/sources.ts), then run `npm test`.
 
 ## Privacy
 

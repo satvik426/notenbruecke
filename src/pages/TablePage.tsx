@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { bavarian, gradeBands } from "../engine/bavarian";
 import { APS_MIN_PERCENT } from "../engine/eligibility";
+import { NumberInput } from "../components/NumberInput";
 
 const PRESETS = [33, 35, 40];
 const de = (g: number) => g.toFixed(1).replace(".", ",");
@@ -35,12 +36,11 @@ export function TablePage() {
           <div className="field-row">
             <label className="field">
               <span>Pass mark (%)</span>
-              <input type="number" min={1} max={95} value={Number.isFinite(nmin) ? nmin : ""} aria-invalid={!valid}
-                onChange={(e) => setNmin(parseFloat(e.target.value))} />
+              <NumberInput min={1} max={95} value={nmin} aria-invalid={!valid} onValueChange={setNmin} />
             </label>
             <label className="field">
               <span>Percentage</span>
-              <input type="number" min={0} max={100} step="0.01" value={pct} onChange={(e) => setPct(e.target.value)} />
+              <input type="number" inputMode="decimal" min={0} max={100} step="0.01" value={pct} onChange={(e) => setPct(e.target.value)} />
             </label>
           </div>
           {!valid && <p className="error">Enter a pass mark between 1 and 95.</p>}

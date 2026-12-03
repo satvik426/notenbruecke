@@ -124,6 +124,7 @@ a:hover { text-decoration-thickness: 2px; }
   border-radius: 8px;
   font-weight: 700;
 }
+.aps-callout { transition: background-color 240ms ease, color 240ms ease; }
 .aps-callout.ok { background: var(--ok-wash); color: var(--ok); }
 .aps-callout.short { background: var(--warn-wash); color: var(--warn); }
 
@@ -291,7 +292,10 @@ input[aria-invalid="true"] { border-color: var(--no); }
 .ghost:hover { background: var(--stamp-wash); }
 
 .progress { height: 6px; background: var(--rule); border-radius: 999px; overflow: hidden; margin: -6px 0 8px; }
-.progress span { display: block; height: 100%; background: var(--ok); border-radius: inherit; transition: width 240ms ease; }
+.progress span {
+  display: block; height: 100%; background: var(--ok); border-radius: inherit;
+  transform-origin: left center; transition: transform 360ms cubic-bezier(.2,.8,.2,1);
+}
 
 .add:hover, .copy:hover { background: var(--stamp-wash); }
 .empty .add { margin-top: 4px; }
@@ -450,4 +454,78 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .choice, .choice-dot, .choice-dot::after { transition: none; }
   .view { animation: none; }
+}
+
+/* Marksheet details */
+.step-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.step-head h2 { margin: 0; }
+.ghost.small { font-size: 14px; color: var(--ink-soft); }
+.ghost.small:hover { color: var(--stamp); }
+.marks tfoot td { padding-top: 8px; }
+.marks-total { float: right; margin-top: 16px; font-size: 14px; color: var(--ink-soft); }
+.add:disabled { opacity: 0.45; cursor: not-allowed; }
+.add:disabled:hover { background: none; }
+.remove { border-radius: 6px; transition: color 120ms ease, background-color 120ms ease; }
+.remove:hover { color: var(--no); background: var(--no-wash); }
+
+/* University search */
+.search { display: block; margin: 0 0 14px; }
+.search input { max-width: 360px; }
+.search input::placeholder { color: var(--ink-soft); opacity: 0.8; }
+
+/* Grade milestones */
+.targets { width: 100%; max-width: 560px; border-collapse: collapse; }
+.targets th, .targets td { padding: 9px 14px; border-bottom: 1px solid var(--rule); text-align: right; }
+.targets thead th { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.targets th:first-child { text-align: left; }
+.targets tbody th { font-weight: 700; }
+.targets tr.reached th, .targets tr.reached td { color: var(--ink-soft); }
+.targets tr.reached td:last-child { color: var(--ok); font-weight: 600; }
+.targets tr.next { background: var(--stamp-wash); }
+.targets tr.next th { color: var(--stamp); }
+
+/* Documents */
+.progress.is-complete span { background: var(--stamp); }
+.done-note { margin: 4px 0 0; color: var(--ok); font-weight: 600; font-size: 15px; }
+
+/* Undo toast */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 20;
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 8px 8px 18px; border-radius: 12px;
+  background: var(--ink); color: var(--paper);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+  animation: toast-in 260ms cubic-bezier(.2,.8,.2,1) both;
+  max-width: calc(100vw - 32px);
+}
+.toast > span { font-weight: 600; margin-right: 8px; }
+.toast button { font: inherit; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 8px; padding: 6px 10px; }
+.toast-action { font-weight: 700; color: var(--stamp-wash) !important; }
+.toast button:hover { background: color-mix(in srgb, var(--paper) 14%, transparent); }
+.toast-close { font-size: 20px; line-height: 1; opacity: 0.7; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Motion that answers a change */
+.stamp { animation: stamp-in 300ms cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes stamp-in {
+  from { opacity: 0; transform: rotate(-8deg) scale(1.35); }
+  to { opacity: 1; transform: rotate(-2deg) scale(1); }
+}
+.reveal { animation: rise 240ms ease-out both; }
+.results > * { animation: rise 380ms cubic-bezier(.2,.8,.2,1) both; }
+.results > :nth-child(2) { animation-delay: 50ms; }
+.results > :nth-child(3) { animation-delay: 100ms; }
+.results > :nth-child(4) { animation-delay: 150ms; }
+.results > :nth-child(n + 5) { animation-delay: 200ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp, .reveal, .results > *, .toast { animation: none; }
+  .progress span, .aps-callout, .remove { transition: none; }
+}
+
+@media print {
+  .toast, .search { display: none !important; }
+  .results > * { animation: none; }
 }

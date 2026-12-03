@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULTS, sanitizeState } from "./savedState";
+import { DEFAULTS, newRowId, sanitizeState } from "./savedState";
 import { decodeState, encodeState } from "./share";
 
 describe("sanitizeState", () => {
@@ -42,5 +42,26 @@ describe("sanitizeState", () => {
 
   it("rejects a malformed link", () => {
     expect(decodeState("%%%not-base64")).toBeNull();
+  });
+});
+
+describe("subject row ids", () => {
+  it("keeps valid unique ids and replaces missing, malformed or duplicate ones", () => {
+    const s = sanitizeState({
+      subjects: [
+        { id: "abc", name: "A", marks: 1, max: 100 },
+        { id: "abc", name: "B", marks: 2, max: 100 },
+        { id: "<b>", name: "C", marks: 3, max: 100 },
+        { name: "D", marks: 4, max: 100 },
+      ],
+    });
+    const ids = s.subjects.map((r) => r.id);
+    expect(ids[0]).toBe("abc");
+    expect(new Set(ids).size).toBe(4);
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]{1,16}$/);
+  });
+
+  it("generates ids the sanitizer accepts", () => {
+    expect(newRowId()).toMatch(/^[a-z0-9]{1,16}$/);
   });
 });

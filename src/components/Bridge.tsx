@@ -1,5 +1,5 @@
 import { APS_MIN_PERCENT } from "../engine/eligibility";
-import { useTween } from "./useTween";
+import { useTween } from "../hooks/useTween";
 
 interface Props {
   percentage: number | null;

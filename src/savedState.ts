@@ -3,11 +3,16 @@ import { BOARDS, BoardId } from "./engine/boards";
 import { FIELDS, FieldId } from "./engine/fields";
 import { GermanLevel } from "./engine/eligibility";
 
+/** A marksheet row with a stable id, so React keeps focus and animation on the right row. */
+export interface SubjectRow extends Subject {
+  id: string;
+}
+
 export interface SavedState {
   board: BoardId;
   nmin: number;
   mode: "subjects" | "overall";
-  subjects: Subject[];
+  subjects: SubjectRow[];
   overall: string;
   field: FieldId;
   jeeAdvanced: boolean;
@@ -19,8 +24,12 @@ export interface SavedState {
 
 export const GERMAN_LEVELS: GermanLevel[] = ["none", "A1", "A2", "B1", "B2", "C1"];
 
-export const DEFAULT_SUBJECTS: Subject[] = ["English", "Mathematics", "Physics", "Chemistry", "Computer Science"].map(
-  (name) => ({ name, marks: NaN, max: 100 }),
+let rowCounter = 0;
+/** Short id for a new marksheet row: a counter keeps it unique, the random part keeps it unique across reloads. */
+export const newRowId = () => `r${(++rowCounter).toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+export const DEFAULT_SUBJECTS: SubjectRow[] = ["English", "Mathematics", "Physics", "Chemistry", "Computer Science"].map(
+  (name, i) => ({ id: `s${i + 1}`, name, marks: NaN, max: 100 }),
 );
 
 export const DEFAULTS: SavedState = {
@@ -30,6 +39,7 @@ export const DEFAULTS: SavedState = {
 
 const MAX_SUBJECTS = 15;
 const MAX_NAME = 60;
+const ROW_ID = /^[a-z0-9]{1,16}$/;
 
 const oneOf = <T,>(v: unknown, allowed: readonly T[], fallback: T): T =>
   allowed.includes(v as T) ? (v as T) : fallback;
@@ -47,12 +57,17 @@ export function sanitizeState(input: unknown): SavedState {
   const o = input as Record<string, unknown>;
   const fieldIds = FIELDS.map((f) => f.id);
 
+  const seen = new Set<string>();
   const subjects = Array.isArray(o.subjects)
-    ? o.subjects.slice(0, MAX_SUBJECTS).flatMap((x): Subject[] => {
+    ? o.subjects.slice(0, MAX_SUBJECTS).flatMap((x): SubjectRow[] => {
         if (!x || typeof x !== "object") return [];
         const r = x as Record<string, unknown>;
         const max = num(r.max, 1, 1000, 100);
+        let id = typeof r.id === "string" && ROW_ID.test(r.id) && !seen.has(r.id) ? r.id : newRowId();
+        while (seen.has(id)) id = newRowId();
+        seen.add(id);
         return [{
+          id,
           name: typeof r.name === "string" ? r.name.slice(0, MAX_NAME) : "",
           marks: num(r.marks, 0, max, NaN),
           max,

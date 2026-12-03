@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-const reduceMotion = () =>
-  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+import { prefersReducedMotion as reduceMotion } from "./motion";
 
 /**
  * Eases a number toward its new value. An interrupted tween continues from where it is,

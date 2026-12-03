@@ -1,4 +1,4 @@
-import { useTween } from "./useTween";
+import { useTween } from "../hooks/useTween";
 
 /** The headline grade, tweened so an edit reads as a change rather than a flicker. */
 export function AnimatedGrade({ value }: { value: number | null }) {
