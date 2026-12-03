@@ -1,0 +1,7 @@
+// Cloudflare Workers deploy: serves the Vite build in dist/ as static assets, no server code.
+{
+  "name": "notenbruecke",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "assets": { "directory": "./dist" }
+}
