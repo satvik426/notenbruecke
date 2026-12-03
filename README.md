@@ -1,76 +1,84 @@
+<div align="center">
+
 # Notenbrücke
 
-Turns an Indian Class XII marksheet into a German grade, then tells you which routes to a German Bachelor's are open to you under the 2026 APS rules.
+Indian Class XII marks to the German grade, and the route to a Bachelor's in Germany.
 
-**[Open the app](https://satvik426.github.io/notenbruecke/)** &nbsp;|&nbsp; [Conversion table](https://satvik426.github.io/notenbruecke/#/table) &nbsp;|&nbsp; [Method and sources](https://satvik426.github.io/notenbruecke/#/method)
+[**Open the app**](https://satvik426.github.io/notenbruecke/) &nbsp; | &nbsp; [Conversion table](https://satvik426.github.io/notenbruecke/#/table) &nbsp; | &nbsp; [Method and sources](https://satvik426.github.io/notenbruecke/#/method)
+
+<br>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-dark.png">
-  <img src="docs/screenshots/hero-light.png" alt="Notenbrücke showing a CBSE marksheet of 84.60% converted to German grade 1,6 on two aligned scales, with the 70% APS minimum marked">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+  <img src="docs/screenshots/overview-light.png" width="100%" alt="Notenbrücke on desktop and phone, converting a CBSE result of 84.60% to German grade 1,6">
 </picture>
 
-## Why this exists
+</div>
 
-German universities read Indian marks through the modified Bavarian formula. Most converters online round the result, ignore the pass mark printed on the marksheet, or predate the APS India notice of February 2026, which sets a 70% Class XII minimum for the Studienkolleg route from Winter Semester 2026/27.
+## Overview
 
-Getting any of those wrong costs real money: the APS fee is 18,000 INR and is not refunded. Notenbrücke follows the published rules exactly and shows its working, so a student, parent or counsellor can check every number against the source.
+German universities read Indian marks through the modified Bavarian formula, and from Winter Semester 2026/27 APS India requires at least 70% of the overall Class XII marks for the Studienkolleg route. Notenbrücke applies both rules to a NIOS, CBSE, ISC or state board marksheet and shows its working, so students, parents and counsellors can check every number against the source before paying the non-refundable APS fee.
 
-## What it does
+## Features
 
-- **Converts the grade.** Enter subject marks or an overall percentage for NIOS, CBSE, ISC or a state board. The grade is truncated to one decimal as KMK requires, and the page shows the unrounded value next to it.
-- **Checks the entry routes.** Studienkolleg, one year of a Bachelor's in India, and JEE Advanced, each marked open, open with a condition, or not open yet, with the reason.
-- **Gives a verdict for 26 universities.** Each one is matched to a Studienkolleg that teaches the right course (T, M, W, G or S) for your subject area.
-- **Lists the documents.** A checklist for APS and for the Studienkolleg or university stage, with progress saved in your browser.
-- **Writes a starting paragraph for your SOP** based on your board, grade and route.
+| | |
+| --- | --- |
+| **Grade conversion** | Subject marks or an overall percentage, truncated to one decimal as KMK requires, with the unrounded value shown |
+| **Entry routes** | Studienkolleg, one year of a Bachelor's in India, and JEE Advanced, each with a verdict and the reason |
+| **University verdicts** | 26 universities, each matched to a Studienkolleg that teaches the right course for your subject area |
+| **Document checklist** | What to collect for APS and for the Studienkolleg or university, with progress saved in your browser |
+| **SOP starter** | A first paragraph for your statement of purpose, based on your board, grade and route |
 
-<p>
-  <img src="docs/screenshots/check-results.png" width="66%" alt="The eligibility check with marksheet inputs on the left, next steps and route verdicts on the right">
-  <img src="docs/screenshots/mobile.png" width="31%" alt="The same result on a phone">
-</p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/results.png" alt="Marksheet inputs beside route verdicts and the university list"></td>
+    <td width="50%"><img src="docs/screenshots/table.png" alt="Conversion table with a single-percentage converter"></td>
+  </tr>
+  <tr>
+    <td align="center">Eligibility check</td>
+    <td align="center">Conversion table</td>
+  </tr>
+</table>
 
-## A worked example
-
-A CBSE student scores 78, 88, 84, 81 and 92 out of 100. That is 423 of 500, or 84.60%. With a pass mark of 33%:
+## How the grade is calculated
 
 ```
-x = 1 + 3 × (100 − 84.60) / (100 − 33) = 1.6896…
+x = 1 + 3 × (Nmax − Nd) / (Nmax − Nmin)
 ```
 
-Rounded, that would be 1,7. The KMK rules truncate instead, so the grade is **1,6**. The [conversion table](https://satvik426.github.io/notenbruecke/#/table) lists the percentage range for every grade from 1,0 to 4,0.
+`Nmax` is the best possible percentage, `Nd` the student's percentage and `Nmin` the pass mark. The result is cut to one decimal, never rounded.
 
-<img src="docs/screenshots/table.png" alt="Conversion table with a single-percentage converter and the range for each German grade">
+A CBSE student with 423 of 500 marks has 84.60%. With a 33% pass mark the formula gives 1.6896, which is recorded as **1,6**. Rounding would have given 1,7.
 
-## Where the rules come from
+## Rules and sources
 
 | Rule | Source | Code |
 | --- | --- | --- |
-| `x = 1 + 3 (Nmax − Nd) / (Nmax − Nmin)`, truncated to one decimal | KMK resolution of 15.03.1991 / 18.11.2004, §4(4) | [`bavarian.ts`](src/engine/bavarian.ts) |
-| Pass mark 33% unless the marksheet says otherwise (ISC 35%) | anabin note for India | [`boards.ts`](src/engine/boards.ts) |
-| 70% of the maximum overall Class XII marks for the Studienkolleg and one-year routes, from WS 2026/27 | APS India notice, 23 February 2026 | [`eligibility.ts`](src/engine/eligibility.ts) |
-| JEE Advanced opens technical programmes directly; whether the 70% rule also applies is not yet confirmed | DAAD India, APS JEE leaflet | [`eligibility.ts`](src/engine/eligibility.ts) |
+| Bavarian formula, truncated to one decimal | KMK resolution of 15.03.1991 / 18.11.2004, §4(4) | [`bavarian.ts`](src/engine/bavarian.ts) |
+| Pass mark 33% unless the marksheet states otherwise (ISC 35%) | anabin note for India | [`boards.ts`](src/engine/boards.ts) |
+| 70% of overall Class XII marks for the Studienkolleg and one-year routes | APS India notice, 23 February 2026 | [`eligibility.ts`](src/engine/eligibility.ts) |
+| JEE Advanced opens technical programmes directly; 70% rule unconfirmed | DAAD India, APS JEE leaflet | [`eligibility.ts`](src/engine/eligibility.ts) |
 | Studienkolleg locations and courses | studienkollegs.de register | [`universities.ts`](src/engine/universities.ts) |
 
-The rules live in [`src/engine/`](src/engine) as plain TypeScript with no UI code, and are covered by tests. When APS or anabin change something, edit the engine, update `CHECKED` in [`sources.ts`](src/engine/sources.ts), and run `npm test`.
+All rules live in [`src/engine/`](src/engine) as plain TypeScript, separate from the interface and covered by tests. When a rule changes, update the engine and the `CHECKED` date in [`sources.ts`](src/engine/sources.ts), then run `npm test`.
 
-This is guidance, not a decision. APS verifies your documents and each university decides on admission.
+## Privacy
 
-## Privacy and security
+Everything runs in the browser. There is no server, account or analytics, and marks never leave the device unless the user copies a share link. The site ships with a strict Content Security Policy, rebuilds saved and shared state from validated fields only, and deploys through a pinned, audited GitHub Actions workflow.
 
-The site is static and runs entirely in your browser. There is no server, no account and no analytics, and your marks never leave the device unless you copy a share link yourself.
+## Development
 
-- A Content Security Policy allows only the site's own files and Google Fonts ([`vite.config.ts`](vite.config.ts)).
-- Saved progress and shared links are rebuilt field by field from untrusted input, so a crafted link can only produce a state the form could have produced ([`savedState.ts`](src/savedState.ts)).
-- The deploy workflow pins every action to a commit SHA, skips package install scripts, audits dependencies and runs the tests before publishing. Dependabot proposes updates weekly.
-
-## Running it locally
-
-Needs Node 20 or newer.
+Requires Node 20 or newer.
 
 ```
 npm install
-npm run dev      # http://localhost:5173
-npm test
-npm run build
+npm run dev     # local server on http://localhost:5173
+npm test        # rules engine tests
+npm run build   # production build in dist/
 ```
 
-Built with React, TypeScript and Vite. Pushing to `main` deploys to GitHub Pages.
+Built with React, TypeScript and Vite. Every push to `main` is tested and deployed to GitHub Pages.
+
+---
+
+<sub>Notenbrücke is guidance, not an admission decision. APS verifies documents and each university decides on admission.</sub>
