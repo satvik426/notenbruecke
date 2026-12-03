@@ -1,5 +1,7 @@
 # Notenbrücke
 
+**Live:** https://satvik426.github.io/notenbruecke/
+
 Converts Indian Class XII marks (NIOS, CBSE, ISC, state boards) to the German grade with the modified Bavarian formula, then checks which APS entry routes are open, lists the documents to collect, and gives a verdict for 26 German universities.
 
 ```
@@ -22,3 +24,11 @@ npm run build
 All rules sit in `src/engine/` as plain TypeScript with no UI dependencies. When APS or anabin change something, edit the engine, update `CHECKED` in `sources.ts`, and run `npm test`.
 
 Guidance only: APS verifies documents and each university decides admission.
+
+## Security
+
+The site is static and runs entirely in the browser: no server, no accounts, no analytics. Marks never leave the device unless you copy a share link.
+
+- Content Security Policy allows only the site's own files and Google Fonts (`vite.config.ts`).
+- Saved progress and shared links are rebuilt field by field from untrusted input (`src/savedState.ts`).
+- The deploy workflow pins actions to commit SHAs, skips package install scripts, audits dependencies and runs the tests before publishing. Dependabot proposes updates weekly.
