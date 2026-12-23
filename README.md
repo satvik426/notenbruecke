@@ -34,7 +34,7 @@ German universities read Indian marks through the modified Bavarian formula, and
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/results.png" alt="Marksheet inputs beside route verdicts and the university list"></td>
+    <td width="50%"><img src="docs/screenshots/results.png" alt="Marksheet inputs beside the next steps and route verdicts"></td>
     <td width="50%"><img src="docs/screenshots/table.png" alt="Conversion table with a single-percentage converter"></td>
   </tr>
   <tr>
