@@ -2,6 +2,8 @@ import { Subject } from "./engine/bavarian";
 import { BOARDS, BoardId } from "./engine/boards";
 import { FIELDS, FieldId } from "./engine/fields";
 import { GermanLevel } from "./engine/eligibility";
+import { COUNTRIES, CountryId } from "./engine/countries";
+import { ENGLISH_PROOFS, EnglishProof, ITALIAN_LEVELS, ItalianLevel } from "./engine/abroad";
 
 /** A marksheet row with a stable id, so React keeps focus and animation on the right row. */
 export interface SubjectRow extends Subject {
@@ -9,6 +11,7 @@ export interface SubjectRow extends Subject {
 }
 
 export interface SavedState {
+  country: CountryId;
   board: BoardId;
   nmin: number;
   mode: "subjects" | "overall";
@@ -19,6 +22,8 @@ export interface SavedState {
   oneYearDone: boolean;
   oneYearField: FieldId;
   german: GermanLevel;
+  english: EnglishProof;
+  italian: ItalianLevel;
   docs: string[];
 }
 
@@ -33,6 +38,7 @@ export const DEFAULT_SUBJECTS: SubjectRow[] = ["English", "Mathematics", "Physic
 );
 
 export const DEFAULTS: SavedState = {
+  country: "de", english: "none", italian: "none",
   board: "nios", nmin: 33, mode: "subjects", subjects: DEFAULT_SUBJECTS, overall: "",
   field: "tech", jeeAdvanced: false, oneYearDone: false, oneYearField: "tech", german: "none", docs: [],
 };
@@ -76,6 +82,9 @@ export function sanitizeState(input: unknown): SavedState {
     : DEFAULTS.subjects;
 
   return {
+    country: oneOf(o.country, COUNTRIES.map((c) => c.id), DEFAULTS.country),
+    english: oneOf(o.english, ENGLISH_PROOFS, DEFAULTS.english),
+    italian: oneOf(o.italian, ITALIAN_LEVELS, DEFAULTS.italian),
     board: oneOf(o.board, BOARDS.map((b) => b.id), DEFAULTS.board),
     nmin: num(o.nmin, 1, 99, DEFAULTS.nmin),
     mode: oneOf(o.mode, ["subjects", "overall"] as const, DEFAULTS.mode),

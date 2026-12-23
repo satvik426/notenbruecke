@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CheckPage } from "./pages/CheckPage";
 import { TablePage } from "./pages/TablePage";
 import { MethodPage } from "./pages/MethodPage";
@@ -9,7 +9,7 @@ type Route = "check" | "table" | "method";
 type Theme = "system" | "light" | "dark";
 
 const ROUTES: { id: Route; href: string; label: string; short: string; title: string }[] = [
-  { id: "check", href: "#/", label: "Eligibility check", short: "Check", title: "Notenbrücke | Class XII marks to German grade" },
+  { id: "check", href: "#/", label: "Eligibility check", short: "Check", title: "Notenbrücke | Class XII marks to Germany, Lithuania and Italy" },
   { id: "table", href: "#/table", label: "Conversion table", short: "Table", title: "Conversion table | Notenbrücke" },
   { id: "method", href: "#/method", label: "Method and sources", short: "Method", title: "Method and sources | Notenbrücke" },
 ];
@@ -36,6 +36,23 @@ export function Shell() {
   const [route, setRoute] = useState<Route>(parseRoute);
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const mainRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  // The glass highlight slides to the current page; it is sized from the link itself.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const place = () => {
+      const a = nav?.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (!nav || !a) return;
+      nav.style.setProperty("--pill-x", `${a.offsetLeft}px`);
+      nav.style.setProperty("--pill-w", `${a.offsetWidth}px`);
+      // The first placement jumps into position; only later changes slide.
+      if (!nav.dataset.ready) requestAnimationFrame(() => { nav.dataset.ready = "1"; });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [route]);
 
   useEffect(() => {
     const onHash = () => {
@@ -57,16 +74,38 @@ export function Shell() {
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* preference stays for this visit only */ }
   }, [theme]);
 
+  // On phones the bottom bar hides while scrolling down and comes back on any scroll up.
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const nav = navRef.current;
+        const y = window.scrollY;
+        if (!nav || Math.abs(y - last) < 6) return;
+        const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+        if (y > last && y > 120 && !atBottom && !nav.contains(document.activeElement)) nav.dataset.hidden = "";
+        else delete nav.dataset.hidden;
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+  }, []);
+
   return (
     <>
       <button className="skip" onClick={() => mainRef.current?.focus()}>Skip to content</button>
       <header className="topbar no-print">
         <div className="topbar-inner">
-          <a className="brand" href="#/">
+          <a className="brand glass" href="#/">
             <Logo />
             <span className="brand-name">Notenbrücke</span>
           </a>
-          <nav aria-label="Main">
+          <nav aria-label="Main" ref={navRef} className="glass">
+            <span className="nav-pill" aria-hidden="true" />
             {ROUTES.map((r) => (
               <a key={r.id} href={r.href} aria-current={route === r.id ? "page" : undefined}>
                 <span className="label-long">{r.label}</span>
@@ -75,11 +114,11 @@ export function Shell() {
             ))}
           </nav>
           <button
-            className="ghost theme-toggle"
+            className="glass theme-toggle"
             onClick={() => setTheme(NEXT_THEME[theme])}
             aria-label={`Colour theme: ${THEME_LABEL[theme]}. Switch to ${THEME_LABEL[NEXT_THEME[theme]]}`}
           >
-            Theme: {THEME_LABEL[theme]}
+            {THEME_LABEL[theme]}
           </button>
         </div>
       </header>
@@ -95,7 +134,7 @@ export function Shell() {
       <footer className="site-footer">
         <div className="footer-inner">
           <p>
-            Guidance, not an admission decision. APS India verifies documents and each university decides admission.
+            Guidance, not an admission decision. Each university decides admission, and in Germany APS India verifies documents first.
             Rules last checked {CHECKED}. <a href="#/method">See the method and sources.</a>
           </p>
         </div>

@@ -10,7 +10,7 @@ export interface DocItem {
   id: string;
   label: string;
   hint?: string;
-  stage: "APS" | "Studienkolleg / university";
+  stage: "APS" | "Studienkolleg / university" | "Recognition" | "Application";
 }
 
 const APS_BASE: DocItem[] = [

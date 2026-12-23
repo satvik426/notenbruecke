@@ -5,18 +5,39 @@ import { HeroResult } from "../components/check/HeroResult";
 import { MarksheetStep } from "../components/check/MarksheetStep";
 import { NextSteps } from "../components/check/NextSteps";
 import { RouteList } from "../components/check/RouteList";
-import { SopCard } from "../components/check/SopCard";
 import { StudyStep } from "../components/check/StudyStep";
 import { UniversityList } from "../components/check/UniversityList";
 import { Toast } from "../components/Toast";
+import { CountryPicker } from "../components/CountryPicker";
+import { CountryId, countryById } from "../engine/countries";
 import { assess } from "../engine/assess";
-import { UNIVERSITIES } from "../engine/universities";
 import { useFormState } from "../hooks/useFormState";
 import { DEFAULT_SUBJECTS, DEFAULTS, SavedState, SubjectRow } from "../savedState";
 import { encodeState } from "../share";
 import { prefersReducedMotion } from "../hooks/motion";
 
 const EXAMPLE_MARKS = [78, 88, 81, 74, 92];
+
+const COPY: Record<CountryId, { lede: string; routes: string; ready: string; hint: string }> = {
+  de: {
+    lede: "Enter a NIOS, CBSE, ISC or state board marksheet to get the German grade, the entry routes open under the 2026 APS rules, the documents to collect and a verdict for 26 universities.",
+    routes: "Routes into a German Bachelor's",
+    ready: "your routes, grade milestones and a verdict for 26 universities",
+    hint: "Shows your routes, grade milestones, universities and documents.",
+  },
+  lt: {
+    lede: "Enter a NIOS, CBSE, ISC or state board marksheet to check every subject against the 60% entry minimum, your English requirement and the documents Lithuanian universities ask for.",
+    routes: "Routes into a Lithuanian Bachelor's",
+    ready: "each subject against the 60% minimum, your routes and the documents",
+    hint: "Shows each subject against the minimum, your routes and documents.",
+  },
+  it: {
+    lede: "Enter a NIOS, CBSE, ISC or state board marksheet to see which Italian programmes your Class XII and languages open, the steps from Universitaly to the visa, and the documents to collect.",
+    routes: "Routes into an Italian Bachelor's",
+    ready: "your routes, the steps to a visa and the documents",
+    hint: "Shows your routes, the steps from Universitaly to the visa, and documents.",
+  },
+};
 
 interface Undo {
   id: number;
@@ -68,7 +89,7 @@ export function CheckPage() {
   const removeRow = (row: SubjectRow) =>
     withUndo(`Removed ${row.name || "a subject"}`, { ...state, subjects: state.subjects.filter((r) => r.id !== row.id) });
   const reset = () => {
-    withUndo("Form cleared", { ...DEFAULTS, docs: state.docs });
+    withUndo("Form cleared", { ...DEFAULTS, country: state.country, docs: state.docs });
     setChecked(false);
   };
   const loadExample = () => {
@@ -81,15 +102,19 @@ export function CheckPage() {
     `${window.location.origin}${window.location.pathname}?r=${encodeState({ ...state, docs: [] })}#/`;
 
   const { routes } = result;
+  const copy = COPY[state.country];
   return (
     <div className="page">
       <header className="masthead">
-        <h1>Class XII marks to German grade, and the route to a Bachelor's in Germany</h1>
-        <p className="lede">
-          For students, parents, teachers and counsellors. Enter a NIOS, CBSE, ISC or state board marksheet to get the
-          German grade, the entry routes open under the 2026 APS rules, the documents to collect and a verdict for{" "}
-          {UNIVERSITIES.length} universities. Nothing you enter leaves your browser.
-        </p>
+        <h1>
+          Your Class XII marks, and the way to a Bachelor's in{" "}
+          <em key={state.country} className="swap">{countryById(state.country).name}</em>
+        </h1>
+        <p className="lede">{copy.lede} Nothing you enter leaves your browser.</p>
+        <div className="picker no-print">
+          <span className="picker-label" aria-hidden="true">Study in</span>
+          <CountryPicker value={state.country} onChange={(country) => update({ country })} />
+        </div>
       </header>
 
       <HeroResult result={result} nmin={state.nmin} />
@@ -103,7 +128,7 @@ export function CheckPage() {
             <p id="check-hint" className={missing ? "check-hint error" : "check-hint"} aria-live="polite">
               {missing
                 ? "Enter the marks for at least one subject, or your overall percentage, first."
-                : checked ? "Results update as you change your details." : "Shows your routes, grade milestones, universities and documents."}
+                : checked ? "Results update as you change your details." : copy.hint}
             </p>
           </div>
         </div>
@@ -118,20 +143,21 @@ export function CheckPage() {
           ) : !checked ? (
             <section className="empty">
               <h2>Ready when you are</h2>
-              <p>Finish your details, then press Check eligibility to see your routes, grade milestones and a verdict for {UNIVERSITIES.length} universities.</p>
+              <p>Finish your details, then press Check eligibility to see {copy.ready}.</p>
               <button className="add" onClick={check}>Check eligibility</button>
             </section>
           ) : (
             <>
               <NextSteps steps={result.steps} shareUrl={shareUrl} />
-              <RouteList routes={routes} />
+              <RouteList routes={routes} title={copy.routes} />
               <GradeTargets targets={result.targets} />
-              <UniversityList
-                verdicts={result.verdicts}
-                showStudienkollegNote={routes.find((r) => r.id === "studienkolleg")?.status !== "no"}
-              />
-              <DocumentChecklist docs={result.docs} done={state.docs} onChange={(docs) => update({ docs })} />
-              {result.sop && <SopCard text={result.sop} />}
+              {result.verdicts.length > 0 && (
+                <UniversityList
+                  verdicts={result.verdicts}
+                  showStudienkollegNote={routes.find((r) => r.id === "studienkolleg")?.status !== "no"}
+                />
+              )}
+              <DocumentChecklist country={state.country} docs={result.docs} done={state.docs} onChange={(docs) => update({ docs })} />
             </>
           )}
         </div>

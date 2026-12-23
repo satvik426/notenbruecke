@@ -65,3 +65,20 @@ describe("subject row ids", () => {
     expect(newRowId()).toMatch(/^[a-z0-9]{1,16}$/);
   });
 });
+
+describe("country fields", () => {
+  it("round-trips a Lithuania result through a share link", () => {
+    const state = { ...DEFAULTS, country: "lt" as const, english: "b2" as const, italian: "B1" as const };
+    const back = sanitizeState(decodeState(encodeState(state)));
+    expect([back.country, back.english, back.italian]).toEqual(["lt", "b2", "B1"]);
+  });
+
+  it("falls back to Germany and no language proof for unknown values", () => {
+    const s = sanitizeState({ country: "fr", english: "<img>", italian: "C2" });
+    expect([s.country, s.english, s.italian]).toEqual(["de", "none", "none"]);
+  });
+
+  it("opens progress saved before countries existed as Germany", () => {
+    expect(sanitizeState({ board: "cbse", overall: "80" }).country).toBe("de");
+  });
+});

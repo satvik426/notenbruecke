@@ -6,6 +6,7 @@ import { gradeTargets, marksToReach } from "./targets";
 const marks = (...values: number[]) => values.map((m, i) => ({ name: `S${i}`, marks: m, max: 100 }));
 
 const base: AssessInput = {
+  country: "de", english: "none", italian: "none",
   board: "cbse", nmin: 33, mode: "subjects", subjects: marks(78, 88, 84, 81, 92), overall: "",
   field: "tech", jeeAdvanced: false, oneYearDone: false, oneYearField: "tech", german: "B1",
 };
@@ -105,5 +106,61 @@ describe("targets with uneven totals", () => {
     const g16 = gradeTargets(422 / 5.01, 33, { got: 422, max: 501 }, [1.6]).find((t) => t.id === "g1.6")!;
     expect(g16.reached).toBe(false);
     expect(g16.marksToGo).toBe(1);
+  });
+});
+
+describe("Lithuania", () => {
+  const lt: AssessInput = { ...base, country: "lt" };
+
+  it("opens entry when every subject is at 60% or more", () => {
+    const r = assess({ ...lt, english: "b2" });
+    expect(r.routes?.map((x) => x.status)).toEqual(["yes", "yes"]);
+    expect(r.verdicts).toEqual([]);
+    expect(r.conversion?.grade).toBe(1.6);
+    expect(r.sop).toContain("Lithuania");
+  });
+
+  it("names subjects below 60% and counts the marks they need", () => {
+    const r = assess({ ...lt, subjects: [{ name: "Maths", marks: 55, max: 100 }, { name: "English", marks: 80, max: 100 }] });
+    expect(r.routes?.[0].status).toBe("confirm");
+    expect(r.routes?.[0].reasons[0]).toContain("Maths is below 60%");
+    expect(r.subjectChecks?.find((c) => c.name === "Maths")?.marksToGo).toBe(5);
+    expect(r.steps[0].title).toBe("Check which subjects your programme counts");
+  });
+
+  it("asks for subject marks when only an overall percentage is known", () => {
+    const r = assess({ ...lt, mode: "overall", overall: "75" });
+    expect(r.subjectChecks).toBeNull();
+    expect(r.routes?.[0].status).toBe("confirm");
+  });
+
+  it("treats English-medium schooling as a condition, not a pass", () => {
+    expect(assess({ ...lt, english: "school" }).routes?.[1].status).toBe("confirm");
+    expect(assess({ ...lt, english: "none" }).routes?.[1].status).toBe("no");
+  });
+});
+
+describe("Italy", () => {
+  const it_: AssessInput = { ...base, country: "it" };
+
+  it("opens English-taught programmes with B2 English", () => {
+    const r = assess({ ...it_, english: "b2" });
+    expect(r.routes?.find((x) => x.id === "it-english")?.status).toBe("yes");
+    expect(r.routes?.find((x) => x.id === "it-italian")?.status).toBe("no");
+  });
+
+  it("points B1 Italian to a foundation course", () => {
+    const r = assess({ ...it_, italian: "B1" });
+    expect(r.routes?.find((x) => x.id === "it-italian")?.status).toBe("confirm");
+  });
+
+  it("starts the plan with a language certificate when no route is open", () => {
+    const r = assess(it_);
+    expect(r.steps[0].title).toBe("Get a B2 language certificate");
+    expect(r.docs.some((d) => d.id === "it-universitaly")).toBe(true);
+  });
+
+  it("adds a NIOS acceptance check for open-school students", () => {
+    expect(assess({ ...it_, board: "nios" }).docs.some((d) => d.id === "nios-confirm")).toBe(true);
   });
 });

@@ -1,6 +1,7 @@
 import { bavarian } from "../engine/bavarian";
 import { APS_MIN_PERCENT } from "../engine/eligibility";
-import { CHECKED, SOURCES } from "../engine/sources";
+import { CHECKED, SOURCES, SOURCES_IT, SOURCES_LT } from "../engine/sources";
+import { LT_SUBJECT_MIN } from "../engine/abroad";
 
 const de = (g: number) => g.toFixed(1).replace(".", ",");
 
@@ -10,9 +11,9 @@ export function MethodPage() {
   return (
     <div className="page">
       <header className="masthead">
-        <h1>Method and sources</h1>
+        <h1>Method and <em>sources</em></h1>
         <p className="lede">
-          How Notenbrücke turns a marksheet into a German grade and an entry route, set out so a teacher, counsellor or
+          How Notenbrücke turns a marksheet into a German grade and an entry route, and how it reads the rules for Lithuania and Italy, set out so a teacher, counsellor or
           admissions officer can check each step. Rules last checked {CHECKED}.
         </p>
       </header>
@@ -63,16 +64,45 @@ export function MethodPage() {
           German Studienkollegs. Programme grade cut-offs (numerus clausus) change every semester and are not modelled.
         </p>
 
+        <h2>5. Lithuania</h2>
+        <p>
+          Indian applicants apply to the university directly for a place taught in English and pay tuition; the
+          state-funded admission run by LAMA BPO, and the SKVC grade conversion that goes with it, are for EU and
+          resident applicants. Universities check each entry subject rather than the overall score.
+        </p>
+        <ul>
+          <li><strong>Subjects.</strong> At least {LT_SUBJECT_MIN}% in each entry subject (VILNIUS TECH lists mathematics, a science or social science, and English for India; KTU asks for more than {LT_SUBJECT_MIN}%). The tool checks every subject you enter and leaves it to you which ones your programme counts.</li>
+          <li><strong>English.</strong> B2, for example IELTS 5.5 or TOEFL iBT 75 at KTU. Studies fully in English can replace a test where the university accepts a school letter.</li>
+          <li><strong>Recognition.</strong> SKVC asks Indian applicants for the apostilled original Class XII certificate with marksheet. Recognition is free.</li>
+        </ul>
+
+        <h2>6. Italy</h2>
+        <p>
+          Italy has no national formula for converting foreign school grades, so the tool shows your percentage as it is.
+          Under the procedures of the Ministry of University and Research for 2026/27 and 2027/28, access depends on:
+        </p>
+        <ul>
+          <li><strong>Schooling.</strong> A secondary diploma after at least 12 years of schooling, which Class XII is.</li>
+          <li><strong>Comparability.</strong> A CIMEA statement of comparability or a Declaration of Value from the Italian consulate, as the university chooses.</li>
+          <li><strong>Language.</strong> Italian at B2 for programmes taught in Italian (B1 for foundation courses), or a B2 certificate in the language the programme is taught in.</li>
+          <li><strong>Pre-enrolment.</strong> Through Universitaly before the visa. The visa deadline for 2027/28 is 31 October 2027; universities may set earlier dates.</li>
+        </ul>
+
         <h2 className="unnumbered">What the tool does not decide</h2>
         <p>
-          APS India verifies documents; universities and Studienkollegs decide admission. Treat every verdict as orientation
+          APS India verifies documents for Germany; universities, Studienkollegs and, for Italy, consulates decide. Treat every verdict as orientation
           and confirm it with the institution before paying fees or making plans.
         </p>
 
         <h2 className="unnumbered">Sources</h2>
-        <ul>
-          {SOURCES.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}
-        </ul>
+        {([["Germany", SOURCES], ["Lithuania", SOURCES_LT], ["Italy", SOURCES_IT]] as const).map(([name, list]) => (
+          <div key={name}>
+            <h3>{name}</h3>
+            <ul>
+              {list.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>)}
+            </ul>
+          </div>
+        ))}
       </article>
     </div>
   );

@@ -3,12 +3,11 @@ import { bavarian, gradeBands } from "../engine/bavarian";
 import { APS_MIN_PERCENT } from "../engine/eligibility";
 import { NumberInput } from "../components/NumberInput";
 
-const PRESETS = [33, 35, 40];
 const de = (g: number) => g.toFixed(1).replace(".", ",");
 
 export function TablePage() {
   const [nmin, setNmin] = useState(33);
-  const [pct, setPct] = useState("82.6");
+  const [pct, setPct] = useState("");
   const valid = Number.isFinite(nmin) && nmin >= 1 && nmin <= 95;
   const bands = useMemo(() => (valid ? gradeBands(nmin) : []), [nmin, valid]);
 
@@ -18,36 +17,32 @@ export function TablePage() {
   return (
     <div className="page">
       <header className="masthead">
-        <h1>German grade conversion table</h1>
+        <h1>German grade <em>conversion</em> table</h1>
         <p className="lede">
           Every German grade from 1,0 to 4,0 with the Indian percentage range that produces it, under the modified
-          Bavarian formula with truncation to one decimal. Choose the pass mark printed on the marksheet.
+          Bavarian formula with truncation to one decimal. Set the pass mark printed on your marksheet.
         </p>
       </header>
 
       <div className="table-layout">
         <section className="step quick">
-          <h2>Convert one percentage</h2>
-          <div className="toggle" role="radiogroup" aria-label="Pass mark">
-            {PRESETS.map((n) => (
-              <button key={n} role="radio" aria-checked={nmin === n} onClick={() => setNmin(n)}>{n}%</button>
-            ))}
-          </div>
+          <h2>Convert your percentage</h2>
+          <p className="hint">Type your overall percentage and the pass mark printed on your marksheet.</p>
           <div className="field-row">
             <label className="field">
               <span>Pass mark (%)</span>
               <NumberInput min={1} max={95} value={nmin} aria-invalid={!valid} onValueChange={setNmin} />
             </label>
             <label className="field">
-              <span>Percentage</span>
-              <input type="number" inputMode="decimal" min={0} max={100} step="0.01" value={pct} onChange={(e) => setPct(e.target.value)} />
+              <span>Your percentage</span>
+              <input type="number" placeholder="e.g. 82.6" inputMode="decimal" min={0} max={100} step="0.01" value={pct} onChange={(e) => setPct(e.target.value)} />
             </label>
           </div>
           {!valid && <p className="error">Enter a pass mark between 1 and 95.</p>}
 
           <div className="quick-result" aria-live="polite">
             {conv === null ? (
-              <p className="hint">Enter a percentage from 0 to 100.</p>
+              <p className="hint">{pct.trim() === "" ? "Your German grade appears here." : "Enter a percentage from 0 to 100."}</p>
             ) : conv.grade === null ? (
               <p className="error">Below the {nmin}% pass mark, so there is no passing German grade.</p>
             ) : (

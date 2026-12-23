@@ -4,7 +4,7 @@
 
 # Notenbrücke
 
-Indian Class XII marks to the German grade, and the route to a Bachelor's in Germany.
+Indian Class XII marks to the German grade, and the route to a Bachelor's in Germany, Lithuania or Italy.
 
 [**Open the app**](https://notenbruecke.satwiks409.workers.dev/) &nbsp; | &nbsp; [Conversion table](https://notenbruecke.satwiks409.workers.dev/#/table) &nbsp; | &nbsp; [Method and sources](https://notenbruecke.satwiks409.workers.dev/#/method)
 
@@ -30,7 +30,7 @@ German universities read Indian marks through the modified Bavarian formula, and
 | **Grade milestones** | The percentage and the exact number of extra marks needed for the APS minimum and for grades 2,5 to 1,0 |
 | **University verdicts** | 26 universities, each matched to a Studienkolleg that teaches the right course, searchable by name or city |
 | **Document checklist** | What to collect for APS and for the Studienkolleg or university, with progress saved in your browser |
-| **SOP starter** | A first paragraph for your statement of purpose, based on your board, grade and route |
+| **Lithuania and Italy** | Each subject against Lithuania's 60% entry-subject minimum, English and Italian language checks, the steps from apostille to Universitaly and the visa, and each country's documents |
 
 <table>
   <tr>
@@ -62,6 +62,8 @@ A CBSE student with 423 of 500 marks has 84.60%. With a 33% pass mark the formul
 | 70% of overall Class XII marks for the Studienkolleg and one-year routes | APS India notice, 23 February 2026 | [`eligibility.ts`](src/engine/eligibility.ts) |
 | JEE Advanced opens technical programmes directly; 70% rule unconfirmed | DAAD India, APS JEE leaflet | [`eligibility.ts`](src/engine/eligibility.ts) |
 | Studienkolleg locations and courses | studienkollegs.de register | [`universities.ts`](src/engine/universities.ts) |
+| Lithuania: 60% per entry subject, English B2, apostilled Class XII | SKVC, KTU, VILNIUS TECH | [`abroad.ts`](src/engine/abroad.ts) |
+| Italy: 12 years of schooling, DoV or CIMEA, B2 language, Universitaly | MUR procedures 2026/27 and 2027/28, CIMEA | [`abroad.ts`](src/engine/abroad.ts) |
 
 All rules live in [`src/engine/`](src/engine) as plain TypeScript, separate from the interface and covered by tests. [`assess.ts`](src/engine/assess.ts) turns the form into every result in one pure pass, so the components only render. When a rule changes, update the engine and the `CHECKED` date in [`sources.ts`](src/engine/sources.ts), then run `npm test`.
 

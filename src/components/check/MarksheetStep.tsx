@@ -21,6 +21,8 @@ export function MarksheetStep({ state, result, update, onRemoveRow, onReset }: P
   useFlip(body, [state.subjects.map((r) => r.id).join()]);
 
   const board = boardById(state.board);
+  // The pass mark only feeds the German formula; elsewhere universities read the percentages as they are.
+  const germany = state.country === "de";
   const setRow = (id: string, patch: Partial<SubjectRow>) =>
     update({ subjects: state.subjects.map((r) => (r.id === id ? { ...r, ...patch } : r)) });
 
@@ -35,20 +37,23 @@ export function MarksheetStep({ state, result, update, onRemoveRow, onReset }: P
         legend="Board"
         value={state.board}
         onChange={(id) => update({ board: id, nmin: boardById(id).nmin })}
-        options={BOARDS.map((b) => ({ value: b.id, label: b.name, tag: `Pass ${b.nmin}%` }))}
+        options={BOARDS.map((b) => ({ value: b.id, label: b.name, tag: germany ? `Pass ${b.nmin}%` : undefined }))}
       />
-      <p className="hint">{board.note}</p>
-
-      <label className="field narrow">
-        <span>Pass mark (%)</span>
-        <NumberInput min={1} max={99} value={state.nmin} aria-invalid={!result.nminValid}
-          onValueChange={(nmin) => update({ nmin })} />
-      </label>
-      {!result.nminValid && <p className="error" role="alert">Enter a pass mark between 1 and 99.</p>}
+      {germany && (
+        <>
+          <p className="hint">{board.note}</p>
+          <label className="field narrow">
+            <span>Pass mark (%)</span>
+            <NumberInput min={1} max={99} value={state.nmin} aria-invalid={!result.nminValid}
+              onValueChange={(nmin) => update({ nmin })} />
+          </label>
+          {!result.nminValid && <p className="error" role="alert">Enter a pass mark between 1 and 99.</p>}
+        </>
+      )}
 
       <div className="toggle" role="radiogroup" aria-label="How to enter marks">
-        <button role="radio" aria-checked={state.mode === "subjects"} onClick={() => update({ mode: "subjects" })}>Subject by subject</button>
-        <button role="radio" aria-checked={state.mode === "overall"} onClick={() => update({ mode: "overall" })}>I know my overall %</button>
+        <button role="radio" aria-checked={state.mode === "subjects"} onClick={() => update({ mode: "subjects" })}>By subject</button>
+        <button role="radio" aria-checked={state.mode === "overall"} onClick={() => update({ mode: "overall" })}>Overall %</button>
       </div>
 
       {state.mode === "subjects" ? (

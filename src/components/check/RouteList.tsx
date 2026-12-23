@@ -1,10 +1,10 @@
 import { Route } from "../../engine/eligibility";
 import { StatusStamp } from "./StatusStamp";
 
-export function RouteList({ routes }: { routes: Route[] }) {
+export function RouteList({ routes, title }: { routes: Route[]; title: string }) {
   return (
     <section>
-      <h2>Routes into a German Bachelor's</h2>
+      <h2>{title}</h2>
       <ul className="routes">
         {routes.map((r) => (
           <li key={r.id} className={`route status-${r.status}`}>
