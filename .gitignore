@@ -2,3 +2,14 @@ node_modules
 dist
 .claude/
 .wrangler/
+
+# Secrets: never commit these
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
