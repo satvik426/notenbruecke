@@ -1,7 +1,11 @@
-// Cloudflare Workers deploy: serves the Vite build in dist/ as static assets, no server code.
+// Cloudflare Workers deploy: serves the Vite build in dist/ as static assets. The Worker runs only for
+// the agency embed and its lead form; everything else is a plain file.
 {
   "name": "notenbruecke",
+  "main": "worker/index.ts",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/embed/*", "/api/*"] },
+  // Ten leads a minute per network and agency, enough for a classroom on one connection.
+  "ratelimits": [{ "name": "LEAD_LIMIT", "namespace_id": "4091", "simple": { "limit": 10, "period": 60 } }]
 }
