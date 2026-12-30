@@ -1,0 +1,56 @@
+/*
+ * The embed sits inside an agency's page, so it is quieter than the site: neutral surfaces, one brand
+ * colour, and the system font. No web fonts are loaded, so no visitor data reaches a font host.
+ */
+body.embed {
+  --serif: var(--sans);
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --raised: #f1f2f4;
+  --ink-soft: #55585e;
+  --line: rgba(0, 0, 0, 0.1);
+  --line-strong: rgba(0, 0, 0, 0.18);
+  --r-card: 12px;
+  --r-sheet: 12px;
+  background: transparent;
+}
+.embed h1, .embed h2 { font-weight: 650; letter-spacing: -0.015em; }
+.embed h2, .embed .step h2 { font-size: 21px; line-height: 1.25; }
+.embed .step-no { vertical-align: 2px; }
+
+.embed-page { max-width: 1120px; margin: 0 auto; padding: 20px; background: #fff; }
+.embed-head h1 { font-size: clamp(27px, 4.4vw, 40px); line-height: 1.12; margin: 0 0 12px; max-width: 22ch; text-wrap: balance; }
+.embed-head .lede { font-size: 16px; margin-bottom: 20px; }
+.embed-head .segmented { width: max-content; max-width: 100%; box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--raised); }
+.embed-name { margin: 0 0 18px; font-weight: 650; color: var(--accent); }
+.embed-logo { display: block; height: 40px; width: auto; max-width: 220px; margin-bottom: 18px; }
+.preview-note { margin: 0 0 18px; padding: 8px 12px; border-radius: 8px; background: var(--raised); color: var(--ink-soft); font-size: 14px; }
+
+.embed .columns { margin-top: 28px; gap: 28px; }
+.embed .results { gap: 32px; }
+.embed .hero-result { padding: 22px 24px; grid-template-columns: minmax(150px, 190px) 1fr; gap: 10px 28px; }
+.embed .grade { font-size: 76px; font-weight: 650; letter-spacing: -0.04em; }
+.embed .hero-aside p { font-size: 18px; }
+.embed .stamp { transform: none; animation: none; }
+
+.lead { border-radius: var(--r-card); padding: 24px; background: var(--accent-wash); }
+.lead h2 { margin-bottom: 6px; }
+.lead .hint { color: var(--ink); font-size: 15px; }
+.lead-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 14px; }
+.lead .field > span { color: var(--ink); }
+.lead .check { font-size: 14px; line-height: 1.45; margin: 2px 0 12px; }
+.lead .error:empty { display: none; }
+.lead .primary { padding: 15px 24px; }
+.lead .primary[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.lead-done p { margin: 0; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.embed-foot { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13px; }
+
+@media (max-width: 860px) {
+  .embed-page { padding: 16px; }
+  .embed .hero-result { grid-template-columns: 1fr; padding: 20px; }
+}
+@media (max-width: 520px) {
+  .embed-head .segmented { width: 100%; }
+}
