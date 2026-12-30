@@ -19,6 +19,9 @@ const CSP = [
   "base-uri 'self'",
   "form-action 'none'",
   "upgrade-insecure-requests",
+  // No script may turn text into HTML or code, so an injection has nothing to work with.
+  "require-trusted-types-for 'script'",
+  "trusted-types 'none'",
 ].join("; ");
 
 function securityMeta(): Plugin {

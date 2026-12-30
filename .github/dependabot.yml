@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Hijacked releases are usually found within days, so new versions wait a week.
+    cooldown:
+      default-days: 7
     groups:
       dependencies:
         patterns: ["*"]
@@ -11,3 +14,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Hijacked releases are usually found within days, so new versions wait a week.
+    cooldown:
+      default-days: 7

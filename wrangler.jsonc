@@ -5,7 +5,15 @@
   "main": "worker/index.ts",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
+  // No extra public addresses for old or unfinished versions.
+  "preview_urls": false,
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/embed/*", "/api/*"] },
-  // Ten leads a minute per network and agency, enough for a classroom on one connection.
-  "ratelimits": [{ "name": "LEAD_LIMIT", "namespace_id": "4091", "simple": { "limit": 10, "period": 60 } }]
+  "ratelimits": [
+    // Ten leads a minute per network and agency, enough for a classroom on one connection.
+    { "name": "LEAD_LIMIT", "namespace_id": "4091", "simple": { "limit": 10, "period": 60 } },
+    // Any request to the form address, complete or not, per network.
+    { "name": "REQUEST_LIMIT", "namespace_id": "4092", "simple": { "limit": 60, "period": 60 } },
+    // Leads for one agency from everywhere together.
+    { "name": "AGENCY_LIMIT", "namespace_id": "4093", "simple": { "limit": 60, "period": 60 } }
+  ]
 }

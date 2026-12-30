@@ -22,11 +22,15 @@ import { DocItem } from "./documents";
 import { Route } from "./eligibility";
 import { Step } from "./nextSteps";
 
-export type EnglishProof = "none" | "school" | "b2";
+/** "b2" is any B2 certificate (IELTS 5.5); the IELTS steps above it matter in Ireland and the Netherlands. */
+export type EnglishProof = "none" | "school" | "b2" | "ielts6" | "ielts65";
 export type ItalianLevel = "none" | "B1" | "B2";
 
-export const ENGLISH_PROOFS: EnglishProof[] = ["none", "school", "b2"];
+export const ENGLISH_PROOFS: EnglishProof[] = ["none", "school", "b2", "ielts6", "ielts65"];
 export const ITALIAN_LEVELS: ItalianLevel[] = ["none", "B1", "B2"];
+
+/** True for a B2 certificate or anything higher. */
+export const hasB2 = (english: EnglishProof) => english === "b2" || english === "ielts6" || english === "ielts65";
 
 /** Lowest share of the maximum marks Lithuanian universities accept in each entry subject. */
 export const LT_SUBJECT_MIN = 60;
@@ -51,7 +55,7 @@ export function subjectChecks(subjects: Subject[], min = LT_SUBJECT_MIN): Subjec
   });
 }
 
-const list = (names: string[]) =>
+export const list = (names: string[]) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
 export function lithuaniaRoutes(checks: SubjectCheck[] | null, english: EnglishProof): Route[] {
@@ -73,7 +77,7 @@ export function lithuaniaRoutes(checks: SubjectCheck[] | null, english: EnglishP
   entry.reasons.push("As an Indian applicant you apply to the university directly and pay tuition. State-funded places are not open to non-EU students.");
 
   const lang: Route = { id: "lt-english", title: "English at B2", status: "no", reasons: [] };
-  if (english === "b2") {
+  if (hasB2(english)) {
     lang.status = "yes";
     lang.reasons.push("A B2 certificate meets the requirement. KTU, for example, asks for IELTS 5.5 or TOEFL iBT 75.");
   } else if (english === "school") {
@@ -89,7 +93,7 @@ export function italyRoutes(english: EnglishProof, italian: ItalianLevel): Route
   const schooling = "Class XII completes 12 years of schooling, which is what Italy requires for a Bachelor's.";
 
   const en: Route = { id: "it-english", title: "Bachelor's taught in English", status: "no", reasons: [schooling] };
-  if (english === "b2") {
+  if (hasB2(english)) {
     en.status = "yes";
     en.reasons.push("Your B2 English certificate covers the language requirement. Some programmes also set an entrance test.");
   } else if (english === "school") {
@@ -112,7 +116,7 @@ export function italyRoutes(english: EnglishProof, italian: ItalianLevel): Route
   return [en, it];
 }
 
-const open = (routes: Route[], id: Route["id"]) => routes.find((r) => r.id === id)?.status !== "no";
+export const open = (routes: Route[], id: Route["id"]) => routes.find((r) => r.id === id)?.status !== "no";
 
 export function lithuaniaSteps(checks: SubjectCheck[] | null, english: EnglishProof): Step[] {
   const steps: Step[] = [];
@@ -123,7 +127,7 @@ export function lithuaniaSteps(checks: SubjectCheck[] | null, english: EnglishPr
       detail: `Each programme names its entry subjects. If ${list(low.map((c) => c.name))} ${low.length === 1 ? "is" : "are"} among them, ask whether an improvement exam result is accepted.`,
     });
   }
-  if (english !== "b2") {
+  if (!hasB2(english)) {
     steps.push({
       title: english === "school" ? "Confirm your English waiver" : "Get English to B2",
       detail: english === "school"
@@ -175,7 +179,7 @@ export function italySteps(routes: Route[], english: EnglishProof, italian: Ital
   return steps;
 }
 
-const NIOS_CHECK = (country: string): DocItem => ({
+export const NIOS_CHECK = (country: string): DocItem => ({
   id: "nios-confirm",
   stage: "Recognition",
   label: "Written confirmation that your university accepts a NIOS certificate",

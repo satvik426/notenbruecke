@@ -61,6 +61,6 @@ Set `active: false` and push. The embed then shows "not available" on its websit
 | `percentage`, `german_grade` | `84.6`, `1,6` (the grade is empty outside Germany) |
 | `open_routes`, `routes_to_confirm`, `closed_routes` | route names, separated by semicolons |
 | `summary` | one sentence for a notification or CRM note |
-| `page`, `consent` | where the form was filled in, and the exact text the student agreed to |
+| `page`, `consent` | where the form was filled in (empty unless it is on one of the agency's `domains`), and the exact text the student agreed to |
 
 The Worker passes each enquiry on and stores nothing. It tries twice; if both tries fail, the student is told and shown the agency's email address.

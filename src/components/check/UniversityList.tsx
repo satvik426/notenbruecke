@@ -1,6 +1,7 @@
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { memo, useDeferredValue, useMemo, useRef, useState } from "react";
 import { UniVerdict } from "../../engine/eligibility";
 import { useFlip } from "../../hooks/useFlip";
+import { PillToggle } from "../PillToggle";
 import { STATUS_TEXT } from "./StatusStamp";
 
 type Kind = "all" | "uni" | "haw";
@@ -14,7 +15,7 @@ interface Props {
   showStudienkollegNote: boolean;
 }
 
-export function UniversityList({ verdicts, showStudienkollegNote }: Props) {
+export const UniversityList = memo(function UniversityList({ verdicts, showStudienkollegNote }: Props) {
   const [kind, setKind] = useState<Kind>("all");
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
@@ -33,11 +34,8 @@ export function UniversityList({ verdicts, showStudienkollegNote }: Props) {
     <section>
       <div className="section-head">
         <h2>University by university</h2>
-        <div className="toggle small no-print" role="radiogroup" aria-label="Filter institutions">
-          {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
-            <button key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>{KIND_LABEL[k]}</button>
-          ))}
-        </div>
+        <PillToggle small label="Filter institutions" value={kind} onChange={setKind}
+          options={(Object.keys(KIND_LABEL) as Kind[]).map((k) => ({ value: k, label: KIND_LABEL[k] }))} />
       </div>
 
       <label className="search no-print">
@@ -86,4 +84,4 @@ export function UniversityList({ verdicts, showStudienkollegNote }: Props) {
       <p className="hint">The grade cut-off (NC) differs by programme and semester. Check each programme page once you know your route.</p>
     </section>
   );
-}
+});

@@ -54,13 +54,16 @@ const text = (v: unknown, max: number) =>
 /** Drops leading characters that a spreadsheet would read as the start of a formula. */
 const words = (v: unknown, max: number) => text(v, max).replace(/^[=+@\-\s]+/, "");
 
-const EMAIL = /^[^\s@<>()",;:\\]+@[^\s@<>()",;:\\]+\.[^\s@<>()",;:\\.]{2,}$/;
+/** Starts with a letter or digit, so an address can never be read as a formula in a sheet or CSV export. */
+const EMAIL = /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}._%+'-]*@[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*\.[\p{L}\p{M}\p{N}-]{2,}$/u;
 const PHONE = /^\+?[\d\s()./-]{7,24}$/;
 
-function cleanPage(v: unknown): string {
+/** The page the embed was on. Anything outside the agency's own sites is dropped, so nobody can plant a link. */
+function cleanPage(v: unknown, domains: string[]): string {
   try {
     const u = new URL(text(v, 500));
-    return u.protocol === "https:" || u.protocol === "http:" ? u.origin + u.pathname : "";
+    const own = domains.some((d) => u.hostname === d || u.hostname.endsWith(`.${d}`));
+    return own && (u.protocol === "https:" || u.protocol === "http:") ? u.origin + u.pathname : "";
   } catch {
     return "";
   }
@@ -94,7 +97,7 @@ export function buildLead(partner: Partner, input: unknown, now: Date): LeadResu
   const grade = state.country === "de" && result.conversion?.grade != null
     ? result.conversion.grade.toFixed(1).replace(".", ",") : "";
   const percentage = Math.floor(result.percentage * 100 + 1e-9) / 100;
-  const country = countryById(state.country).name;
+  const { name: country, phrase } = countryById(state.country);
   const board = boardById(state.board).name;
   const field = fieldById(state.field).name;
 
@@ -112,9 +115,9 @@ export function buildLead(partner: Partner, input: unknown, now: Date): LeadResu
       open_routes: titles("yes"),
       routes_to_confirm: titles("confirm"),
       closed_routes: titles("no"),
-      page: cleanPage(o.page),
+      page: cleanPage(o.page, partner.domains),
       consent: consentText(partner.name),
-      summary: `${name}: ${board}, ${percentage.toFixed(2)}%${grade ? `, German grade ${grade}` : ""}. Wants ${field} in ${country}.`,
+      summary: `${name}: ${board}, ${percentage.toFixed(2)}%${grade ? `, German grade ${grade}` : ""}. Wants ${field} in ${phrase}.`,
     },
   };
 }

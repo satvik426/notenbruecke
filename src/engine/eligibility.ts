@@ -30,7 +30,18 @@ export interface Profile {
 export type Status = "yes" | "confirm" | "no";
 
 export interface Route {
-  id: "studienkolleg" | "oneyear" | "jee" | "lt-entry" | "lt-english" | "it-english" | "it-italian";
+  id:
+    | "studienkolleg" | "oneyear" | "jee"
+    | "lt-entry" | "lt-english"
+    | "it-english" | "it-italian"
+    | "ie-entry" | "ie-foundation" | "ie-english"
+    | "nl-hbo" | "nl-wo" | "nl-english"
+    | "fr-licence" | "fr-english"
+    | "pl-entry" | "pl-exam" | "pl-english"
+    | "se-entry" | "se-english"
+    | "fi-exam" | "fi-marks" | "fi-sat" | "fi-english"
+    | "at-entry" | "at-check" | "at-german"
+    | "hu-entry" | "hu-scholarship" | "hu-exam" | "hu-english";
   title: string;
   status: Status;
   reasons: string[];

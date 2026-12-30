@@ -6,11 +6,20 @@ import { FieldId, fieldById } from "./fields";
 import { nextSteps, Step } from "./nextSteps";
 import { gradeTargets, marksToReach, Target, Totals } from "./targets";
 import { UNIVERSITIES } from "./universities";
+import { boardById } from "./boards";
 import { CountryId, countryById } from "./countries";
 import {
   EnglishProof, ItalianLevel, SubjectCheck, italyDocs, italyRoutes, italySteps,
   lithuaniaDocs, lithuaniaRoutes, lithuaniaSteps, subjectChecks,
 } from "./abroad";
+import { austriaDocs, austriaRoutes, austriaSteps } from "./austria";
+import { finlandDocs, finlandRoutes, finlandSteps } from "./finland";
+import { FrenchLevel, franceDocs, franceRoutes, franceSteps } from "./france";
+import { hungaryDocs, hungaryRoutes, hungarySteps } from "./hungary";
+import { irelandDocs, irelandRoutes, irelandSteps, irelandTargets } from "./ireland";
+import { netherlandsDocs, netherlandsRoutes, netherlandsSteps, TopGrades } from "./netherlands";
+import { polandDocs, polandRoutes, polandSteps } from "./poland";
+import { swedenDocs, swedenRoutes, swedenSteps } from "./sweden";
 
 /** Everything the form collects. The saved UI state satisfies this structurally. */
 export interface AssessInput {
@@ -27,10 +36,14 @@ export interface AssessInput {
   german: GermanLevel;
   english: EnglishProof;
   italian: ItalianLevel;
+  french: FrenchLevel;
+  /** Letter grades in five subjects, which decide Dutch research universities for CBSE and NIOS. */
+  topGrades: TopGrades;
 }
 
 export interface Assessment {
   country: CountryId;
+  board: BoardId;
   /** Overall percentage, or null until there is something valid to convert. */
   percentage: number | null;
   /** Sum of valid subject rows; null in overall-percentage mode. */
@@ -90,7 +103,7 @@ export function assess(input: AssessInput): Assessment {
   const conversion = percentage !== null && nminValid ? bavarian(percentage, 100, input.nmin) : null;
 
   const empty: Assessment = {
-    country: input.country, subjectChecks: null,
+    country: input.country, board: input.board, subjectChecks: null,
     percentage, totals, nminValid, conversion, invalidRows, overallOutOfRange,
     profile: null, routes: null, verdicts: [], steps: [], docs: [], targets: [], sop: "",
   };
@@ -135,29 +148,83 @@ function sopParagraph(input: AssessInput, percentage: number, grade: number, rou
   return opening + route;
 }
 
-function assessAbroad(input: AssessInput, base: Assessment, percentage: number, valid: Subject[]): Assessment {
-  const checks = input.mode === "subjects" && valid.length ? subjectChecks(valid) : null;
-  const name = countryById(input.country).name;
-  const field = fieldById(input.field).name.toLowerCase();
-  const opening =
-    `I completed my senior secondary education through ${SOP_BOARD[input.board]} with an overall score of ` +
-    `${percentage.toFixed(2)}%, after twelve years of schooling.`;
+type AbroadResult = Pick<Assessment, "routes" | "steps" | "docs"> & Partial<Pick<Assessment, "targets" | "subjectChecks">>;
 
-  if (input.country === "lt") {
-    const routes = lithuaniaRoutes(checks, input.english);
-    return {
-      ...base, routes, subjectChecks: checks,
-      steps: lithuaniaSteps(checks, input.english),
-      docs: lithuaniaDocs(input.board, input.english),
-      sop: `${opening} I am applying for an English-taught Bachelor's in ${field} in ${name}.`,
-    };
+function assessAbroad(input: AssessInput, base: Assessment, percentage: number, valid: Subject[]): Assessment {
+  const { board, english } = input;
+  const bySubject = input.mode === "subjects" && valid.length > 0;
+  // The pass mark is only shown for Germany, so a value cleared there must not break the other countries.
+  const pass = base.nminValid ? input.nmin : boardById(board).nmin;
+  let taught = "a";
+  let result: AbroadResult;
+
+  switch (input.country) {
+    case "ie": {
+      const targets = irelandTargets(percentage, base.totals, valid, board);
+      const routes = irelandRoutes(percentage, targets, valid, board, english);
+      result = { routes, targets, steps: irelandSteps(routes, targets, board), docs: irelandDocs(board) };
+      break;
+    }
+    case "nl": {
+      const routes = netherlandsRoutes({ percentage, subjects: bySubject ? valid : null, pass, board, topGrades: input.topGrades, english });
+      result = { routes, steps: netherlandsSteps(routes, board), docs: netherlandsDocs(board) };
+      break;
+    }
+    case "fr": {
+      const routes = franceRoutes(percentage, pass, board, english, input.french);
+      taught = input.french === "B2" ? "a French-taught" : "an English-taught";
+      result = { routes, steps: franceSteps(routes, input.french), docs: franceDocs(board, routes) };
+      break;
+    }
+    case "pl":
+      taught = "an English-taught";
+      result = { routes: polandRoutes(percentage, pass, board, english), steps: polandSteps(english), docs: polandDocs(board) };
+      break;
+    case "at":
+      result = {
+        routes: austriaRoutes(percentage, bySubject ? valid : null, board, input.german),
+        steps: austriaSteps(percentage, input.german), docs: austriaDocs(board),
+      };
+      break;
+    case "hu": {
+      const routes = hungaryRoutes(percentage, bySubject ? valid : null, pass, english);
+      taught = "an English-taught";
+      result = { routes, steps: hungarySteps(routes), docs: hungaryDocs(routes) };
+      break;
+    }
+    case "se": {
+      const routes = swedenRoutes(percentage, valid, pass, board, english);
+      taught = "an English-taught";
+      result = { routes, steps: swedenSteps(routes, board), docs: swedenDocs(board, routes) };
+      break;
+    }
+    case "fi": {
+      const routes = finlandRoutes(percentage, valid, pass, board, english);
+      taught = "an English-taught";
+      result = { routes, steps: finlandSteps(routes, english), docs: finlandDocs(board) };
+      break;
+    }
+    case "lt": {
+      const checks = bySubject ? subjectChecks(valid) : null;
+      taught = "an English-taught";
+      result = {
+        routes: lithuaniaRoutes(checks, english), subjectChecks: checks,
+        steps: lithuaniaSteps(checks, english), docs: lithuaniaDocs(board, english),
+      };
+      break;
+    }
+    default: {
+      const routes = italyRoutes(english, input.italian);
+      if (routes.find((r) => r.status === "yes")?.id === "it-italian") taught = "an Italian-taught";
+      result = { routes, steps: italySteps(routes, english, input.italian), docs: italyDocs(board, routes) };
+    }
   }
-  const routes = italyRoutes(input.english, input.italian);
-  const lang = routes.find((r) => r.status === "yes")?.id === "it-italian" ? "an Italian-taught" : "a";
+
   return {
-    ...base, routes,
-    steps: italySteps(routes, input.english, input.italian),
-    docs: italyDocs(input.board, routes),
-    sop: `${opening} I am applying for ${lang} Bachelor's in ${field} in ${name}.`,
+    ...base, ...result,
+    sop:
+      `I completed my senior secondary education through ${SOP_BOARD[board]} with an overall score of ` +
+      `${percentage.toFixed(2)}%, after twelve years of schooling. I am applying for ${taught} Bachelor's in ` +
+      `${fieldById(input.field).name.toLowerCase()} in ${countryById(input.country).phrase}.`,
   };
 }

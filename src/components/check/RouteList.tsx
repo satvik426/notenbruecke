@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { Route } from "../../engine/eligibility";
 import { StatusStamp } from "./StatusStamp";
 
-export function RouteList({ routes, title }: { routes: Route[]; title: string }) {
+export const RouteList = memo(function RouteList({ routes, title }: { routes: Route[]; title: string }) {
   return (
     <section>
       <h2>{title}</h2>
@@ -18,4 +19,4 @@ export function RouteList({ routes, title }: { routes: Route[]; title: string })
       </ul>
     </section>
   );
-}
+});

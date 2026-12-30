@@ -8,7 +8,10 @@ var COLUMNS = ["submitted_at", "name", "email", "phone", "message", "country", "
   "percentage", "german_grade", "open_routes", "routes_to_confirm", "closed_routes", "page", "consent", "lead_id"];
 
 function doPost(e) {
-  var lead = JSON.parse(e.postData.contents);
+  // The address is public to anyone who learns it, so anything that is not a normal enquiry is ignored.
+  var body = (e && e.postData && e.postData.contents) || "";
+  if (body.length > 20000) return ContentService.createTextOutput("ignored");
+  var lead = JSON.parse(body);
   if (lead.event !== "lead") return ContentService.createTextOutput("ignored");
 
   var lock = LockService.getScriptLock();
@@ -26,7 +29,7 @@ function doPost(e) {
     // The leading apostrophe keeps text as text, so nothing a visitor types can run as a formula.
     sheet.appendRow(COLUMNS.map(function (c) {
       var v = lead[c];
-      return typeof v === "number" ? v : "'" + (v || "");
+      return typeof v === "number" ? v : "'" + String(v || "").slice(0, 1000);
     }));
   } finally {
     lock.releaseLock();

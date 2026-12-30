@@ -1,4 +1,4 @@
-import { CountryId } from "../engine/countries";
+import { COUNTRIES, CountryId } from "../engine/countries";
 
 /**
  * One entry per agency that embeds the tool. Everything here is public, because it is sent to the
@@ -31,7 +31,7 @@ export const PARTNERS: Partner[] = [
     id: "demo",
     name: "Your Agency",
     accent: "#1f5fa8",
-    countries: ["de", "lt", "it"],
+    countries: COUNTRIES.map((c) => c.id),
     domains: [],
     privacyUrl: "",
     contactEmail: "",

@@ -18,11 +18,11 @@ export interface Target {
   marksToGo: number | null;
 }
 
-const bandCache = new Map<number, ReturnType<typeof gradeBands>>();
+/** Only the last pass mark is kept: on the server a visitor chooses it, so a growing cache could be filled on purpose. */
+let cached: { nmin: number; bands: ReturnType<typeof gradeBands> } | null = null;
 const bandsFor = (nmin: number) => {
-  let bands = bandCache.get(nmin);
-  if (!bands) bandCache.set(nmin, (bands = gradeBands(nmin)));
-  return bands;
+  if (cached?.nmin !== nmin) cached = { nmin, bands: gradeBands(nmin) };
+  return cached.bands;
 };
 
 /** Marks to add so that (got + x) / max reaches `percentage`. Zero when already there. */

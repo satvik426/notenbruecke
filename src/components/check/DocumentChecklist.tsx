@@ -17,6 +17,38 @@ const CLOSING: Record<CountryId, { done: string; hint: string }> = {
     done: "Everything on the list is ready. Compare it with your university's admission page before you apply.",
     hint: "Universities ask for scans when you apply and the originals later. Each one lists its own extras, such as a motivation letter.",
   },
+  ie: {
+    done: "Everything on the list is ready. Compare it with each university's international page before you apply.",
+    hint: "You upload scans with each university's own form. Bring the originals when you travel.",
+  },
+  fr: {
+    done: "Everything on the list is ready. Compare it with your Études en France file before you submit.",
+    hint: "You upload scans to Études en France and show the originals at the interview.",
+  },
+  nl: {
+    done: "Everything on the list is ready. Compare it with your university's admission page before you apply.",
+    hint: "You upload scans after registering in Studielink. Documents in English need no translation.",
+  },
+  pl: {
+    done: "Everything on the list is ready. Compare it with your university's list for foreign applicants.",
+    hint: "Get the apostille first, then the NAWA statement, then any translation. Universities check the originals after you arrive.",
+  },
+  at: {
+    done: "Everything on the list is ready. Compare it with your university's admission page before you apply.",
+    hint: "Get the apostille first, then any translation. TU Graz wants certified copies by post as well as the upload.",
+  },
+  hu: {
+    done: "Everything on the list is ready. Compare it with the programme's page before you submit.",
+    hint: "You upload scans with each university's form or the scholarship portal. Bring the originals when you travel.",
+  },
+  se: {
+    done: "Everything on the list is ready. Upload it to your account at Universityadmissions.se before the document deadline.",
+    hint: "Scan the stamped originals. Name and birth date must be the same on every document.",
+  },
+  fi: {
+    done: "Everything on the list is ready. Attach it to your Studyinfo application before the document deadline.",
+    hint: "You attach scans in Studyinfo and show the originals after you are admitted.",
+  },
   it: {
     done: "Everything on the list is ready. Compare it with your university's page and your consulate's checklist.",
     hint: "The Italian consulate for your state publishes the exact attestation rules. Check its current checklist before you submit.",

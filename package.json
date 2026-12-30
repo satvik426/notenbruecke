@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "prebuild": "npm run typecheck && npm test",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",

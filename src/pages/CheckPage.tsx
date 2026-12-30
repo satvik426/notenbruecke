@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { DocumentChecklist } from "../components/check/DocumentChecklist";
 import { GradeTargets } from "../components/check/GradeTargets";
 import { HeroResult } from "../components/check/HeroResult";
@@ -13,29 +13,66 @@ import { CountryId, countryById } from "../engine/countries";
 import { assess } from "../engine/assess";
 import { useFormState } from "../hooks/useFormState";
 import { DEFAULT_SUBJECTS, DEFAULTS, SavedState, SubjectRow } from "../savedState";
-import { encodeState } from "../share";
+import { shareLink } from "../share";
 import { prefersReducedMotion } from "../hooks/motion";
 
 const EXAMPLE_MARKS = [78, 88, 81, 74, 92];
 
-const COPY: Record<CountryId, { lede: string; routes: string; ready: string; hint: string }> = {
+const COPY: Record<CountryId, { lede: string; routes: string; ready: string }> = {
   de: {
-    lede: "Enter a NIOS, CBSE, ISC or state board marksheet to get the German grade, the entry routes open under the 2026 APS rules, the documents to collect and a verdict for 26 universities.",
+    lede: "Get your German grade, the routes open to you under the 2026 APS rule, and a verdict for 26 universities.",
     routes: "Routes into a German Bachelor's",
-    ready: "your routes, grade milestones and a verdict for 26 universities",
-    hint: "Shows your routes, grade milestones, universities and documents.",
+    ready: "your routes, next steps, documents and a verdict for 26 universities",
   },
-  lt: {
-    lede: "Enter a NIOS, CBSE, ISC or state board marksheet to check every subject against the 60% entry minimum, your English requirement and the documents Lithuanian universities ask for.",
-    routes: "Routes into a Lithuanian Bachelor's",
-    ready: "each subject against the 60% minimum, your routes and the documents",
-    hint: "Shows each subject against the minimum, your routes and documents.",
+  ie: {
+    lede: "See which of eight Irish universities your marks reach, and what English proof each one takes.",
+    routes: "Routes into an Irish Bachelor's",
+    ready: "the minimum at eight Irish universities, your routes and the documents",
+  },
+  fr: {
+    lede: "See whether a degree taught in French or in English is open to you, and how to apply through Campus France.",
+    routes: "Routes into a French Bachelor's",
+    ready: "your routes, the Campus France steps and the documents",
+  },
+  nl: {
+    lede: "See whether your board and grades open universities of applied sciences, research universities, or both.",
+    routes: "Routes into a Dutch Bachelor's",
+    ready: "your level under the Dutch rules, the steps and the documents",
   },
   it: {
-    lede: "Enter a NIOS, CBSE, ISC or state board marksheet to see which Italian programmes your Class XII and languages open, the steps from Universitaly to the visa, and the documents to collect.",
+    lede: "See which degrees your languages open, and every step from Universitaly to the visa.",
     routes: "Routes into an Italian Bachelor's",
     ready: "your routes, the steps to a visa and the documents",
-    hint: "Shows your routes, the steps from Universitaly to the visa, and documents.",
+  },
+  pl: {
+    lede: "See how Poland recognises your certificate, which English tests count, and where the entrance exam comes in.",
+    routes: "Routes into a Polish Bachelor's",
+    ready: "your routes, the recognition steps and the documents",
+  },
+  at: {
+    lede: "Check your marks against the 70% rule for Indian certificates, your German, and the competence check you sit in India.",
+    routes: "Routes into an Austrian Bachelor's",
+    ready: "your routes, the competence check and the documents",
+  },
+  hu: {
+    lede: "See which universities take your board, whether the Stipendium Hungaricum scholarship is in reach, and how entrance exams work.",
+    routes: "Routes into a Hungarian Bachelor's",
+    ready: "your routes, the scholarship and the documents",
+  },
+  se: {
+    lede: "See whether your Class XII gives you entry, whether your board's English paper replaces IELTS, and what the one national application needs.",
+    routes: "Routes into a Swedish Bachelor's",
+    ready: "your routes, the application dates and the documents",
+  },
+  fi: {
+    lede: "See three ways in: the joint entrance exam, your Class XII marks, or the SAT.",
+    routes: "Routes into a Finnish Bachelor's",
+    ready: "your three routes, the dates and the documents",
+  },
+  lt: {
+    lede: "Check every subject against the 60% entry minimum, and see what Lithuanian universities need from you.",
+    routes: "Routes into a Lithuanian Bachelor's",
+    ready: "each subject against the 60% minimum, your routes and the documents",
   },
 };
 
@@ -51,6 +88,8 @@ export function CheckPage() {
   const [undo, setUndo] = useState<Undo | null>(null);
 
   const result = useMemo(() => assess(state), [state]);
+  // The form and the headline follow every keystroke; the long lists below catch up in the background.
+  const settled = useDeferredValue(result);
   // Results stay hidden until the student presses Check, unless they arrive with marks already
   // filled in (a saved visit or a shared link). After that they follow every edit live.
   const [checked, setChecked] = useState(() => result.routes !== null);
@@ -98,19 +137,21 @@ export function CheckPage() {
     setRevealCount((n) => n + 1);
   };
 
-  const shareUrl = () =>
-    `${window.location.origin}${window.location.pathname}?r=${encodeState({ ...state, docs: [] })}#/`;
+  const latest = useRef(state);
+  latest.current = state;
+  const shareUrl = useCallback(() =>
+    shareLink(window.location.origin + window.location.pathname, { ...latest.current, docs: [] }), []);
 
-  const { routes } = result;
-  const copy = COPY[state.country];
+  const { routes } = settled;
+  const copy = COPY[settled.country];
   return (
     <div className="page">
       <header className="masthead">
         <h1>
           Your Class XII marks, and the way to a Bachelor's in{" "}
-          <em key={state.country} className="swap">{countryById(state.country).name}</em>
+          <em key={state.country} className="swap">{countryById(state.country).phrase}</em>
         </h1>
-        <p className="lede">{copy.lede} Nothing you enter leaves your browser.</p>
+        <p className="lede">{COPY[state.country].lede} Nothing you enter leaves your browser.</p>
         <div className="picker no-print">
           <span className="picker-label" aria-hidden="true">Study in</span>
           <CountryPicker value={state.country} onChange={(country) => update({ country })} />
@@ -128,7 +169,7 @@ export function CheckPage() {
             <p id="check-hint" className={missing ? "check-hint error" : "check-hint"} aria-live="polite">
               {missing
                 ? "Enter the marks for at least one subject, or your overall percentage, first."
-                : checked ? "Results update as you change your details." : copy.hint}
+                : checked ? "Results update as you change your details." : "Free, and takes about two minutes."}
             </p>
           </div>
         </div>
@@ -136,29 +177,29 @@ export function CheckPage() {
         <div className="results" ref={resultsRef} tabIndex={-1} aria-label="Your results">
           {!routes ? (
             <section className="empty">
-              <h2>Your routes appear here</h2>
-              <p>Enter your marks on the left, then press Check eligibility.</p>
-              <button className="add" onClick={loadExample}>Try it with example marks</button>
+              <h2>Start with your marksheet</h2>
+              <p>Type your marks and choose a subject area, then press Check eligibility to see {copy.ready}.</p>
+              <button className="add" onClick={loadExample}>Fill in example marks</button>
             </section>
           ) : !checked ? (
             <section className="empty">
-              <h2>Ready when you are</h2>
-              <p>Finish your details, then press Check eligibility to see {copy.ready}.</p>
+              <h2>Your marks are in</h2>
+              <p>Check your subject area and languages, then see {copy.ready}.</p>
               <button className="add" onClick={check}>Check eligibility</button>
             </section>
           ) : (
-            <>
-              <NextSteps steps={result.steps} shareUrl={shareUrl} />
+            <div className="report" key={settled.country}>
+              <NextSteps steps={settled.steps} shareUrl={shareUrl} />
               <RouteList routes={routes} title={copy.routes} />
-              <GradeTargets targets={result.targets} />
-              {result.verdicts.length > 0 && (
+              <GradeTargets targets={settled.targets} country={settled.country} />
+              {settled.verdicts.length > 0 && (
                 <UniversityList
-                  verdicts={result.verdicts}
+                  verdicts={settled.verdicts}
                   showStudienkollegNote={routes.find((r) => r.id === "studienkolleg")?.status !== "no"}
                 />
               )}
-              <DocumentChecklist country={state.country} docs={result.docs} done={state.docs} onChange={(docs) => update({ docs })} />
-            </>
+              <DocumentChecklist country={settled.country} docs={settled.docs} done={state.docs} onChange={(docs) => update({ docs })} />
+            </div>
           )}
         </div>
       </div>

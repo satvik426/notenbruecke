@@ -1,5 +1,5 @@
+import { CSSProperties } from "react";
 import { APS_MIN_PERCENT } from "../engine/eligibility";
-import { useTween } from "../hooks/useTween";
 
 interface Props {
   percentage: number | null;
@@ -8,64 +8,50 @@ interface Props {
   raw: number | null;
 }
 
-const W = 640;
-const PAD = 28;
-const TOP = 40;
-const BOTTOM = 132;
+const GRADES = [4, 3.5, 3, 2.5, 2, 1.5, 1];
+const at = (x: number): CSSProperties => ({ left: `${x}%` });
+/** The marker layers are as wide as the scale, so moving one by x% moves it by x% of the scale. */
+const move = (x: number): CSSProperties => ({ transform: `translateX(${x}%)` });
 
 /**
  * Two aligned scales: Indian percentage (pass mark to 100) on top, German grade (4.0 to 1.0) below.
  * The formula is linear, so a straight vertical line joins them; truncation shows as a small offset.
+ * Only transforms change when the marks do, so the browser moves the marker without a new layout.
  */
-export function Bridge({ percentage: targetPct, nmin, grade: targetGrade, raw: targetRaw }: Props) {
-  // The marker glides with the headline grade; the accessible label always uses the exact values.
-  const percentage = useTween(targetPct);
-  const grade = useTween(targetGrade);
-  const raw = useTween(targetRaw);
-  const x = (pct: number) => PAD + ((pct - nmin) / (100 - nmin)) * (W - 2 * PAD);
-  const xGrade = (g: number) => PAD + ((4 - g) / 3) * (W - 2 * PAD);
-  const pctTicks = [nmin, 40, 50, 60, 70, 80, 90, 100].filter((t, i, a) => t >= nmin && a.indexOf(t) === i);
-  const gradeTicks = [4, 3.5, 3, 2.5, 2, 1.5, 1];
-  const showAps = APS_MIN_PERCENT > nmin;
-  const inRange = percentage !== null && percentage >= nmin;
+export function Bridge({ percentage, nmin, grade, raw }: Props) {
+  const x = (pct: number) => ((pct - nmin) / (100 - nmin)) * 100;
+  const xGrade = (g: number) => ((4 - g) / 3) * 100;
+  // Round tens that would collide with the pass mark's own label are left out.
+  const ticks = [nmin, ...[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].filter((t) => x(t) > 6)];
+  // The label keeps to the side the marker is not on.
+  const apsSide = percentage !== null && percentage < APS_MIN_PERCENT ? "aps" : "aps aps-left";
+  const ready = percentage !== null && percentage >= nmin && grade !== null && raw !== null;
 
   return (
-    <svg className="bridge" viewBox={`0 0 ${W} 172`} role="img" aria-label={
-      targetPct !== null && targetGrade !== null
-        ? `${targetPct.toFixed(2)} percent converts to German grade ${targetGrade.toFixed(1)}`
+    <div className="bridge" role="img" aria-label={
+      percentage !== null && grade !== null
+        ? `${percentage.toFixed(2)} percent converts to German grade ${grade.toFixed(1)}`
         : "Scale from Indian percentage to German grade"
     }>
-      <line x1={PAD} x2={W - PAD} y1={TOP} y2={TOP} className="track" />
-      <line x1={PAD} x2={W - PAD} y1={BOTTOM} y2={BOTTOM} className="track" />
-
-      {pctTicks.map((t) => (
-        <g key={`p${t}`}>
-          <line x1={x(t)} x2={x(t)} y1={TOP - 6} y2={TOP} className="tick" />
-          <text x={x(t)} y={TOP - 12} className={`tick-label ${t === nmin || (t % 20 === 0 && t - nmin >= 15) ? "" : "minor"}`} textAnchor="middle">{t}%</text>
-        </g>
-      ))}
-      {gradeTicks.map((g) => (
-        <g key={`g${g}`}>
-          <line x1={xGrade(g)} x2={xGrade(g)} y1={BOTTOM} y2={BOTTOM + 6} className="tick" />
-          <text x={xGrade(g)} y={BOTTOM + 26} className={`tick-label ${Number.isInteger(g) ? "" : "minor"}`} textAnchor="middle">{g.toFixed(1)}</text>
-        </g>
-      ))}
-
-      {showAps && (
-        <g>
-          <line x1={x(APS_MIN_PERCENT)} x2={x(APS_MIN_PERCENT)} y1={TOP} y2={BOTTOM} className="aps-line" />
-          <text x={x(APS_MIN_PERCENT) - 8} y={TOP + 22} className="aps-label" textAnchor="end">APS minimum</text>
-        </g>
-      )}
-
-      {inRange && grade !== null && raw !== null && (
-        <g className="marker">
-          <line x1={x(percentage!)} x2={xGrade(raw)} y1={TOP} y2={BOTTOM} className="link" />
-          <circle cx={x(percentage!)} cy={TOP} r={7} className="dot" />
-          <circle cx={xGrade(raw)} cy={BOTTOM} r={4} className="dot-raw" />
-          <circle cx={xGrade(grade)} cy={BOTTOM} r={7} className="dot" />
-        </g>
-      )}
-    </svg>
+      <div className="scale scale-top">
+        {ticks.map((t) => (
+          <span key={t} className={t === nmin || (t % 20 === 0 && x(t) > 14) ? "tick" : "tick minor"} style={at(x(t))}>{t}%</span>
+        ))}
+      </div>
+      <div className="span">
+        {APS_MIN_PERCENT > nmin && <span className={apsSide} style={at(x(APS_MIN_PERCENT))}><b>APS minimum</b></span>}
+        {ready && (
+          <>
+            <span className="marker" style={move(x(percentage))}><i className="link" /><i className="dot top" /><i className="dot-raw" /></span>
+            <span className="marker" style={move(xGrade(grade))}><i className="dot bottom" /></span>
+          </>
+        )}
+      </div>
+      <div className="scale scale-bottom">
+        {GRADES.map((g) => (
+          <span key={g} className={Number.isInteger(g) ? "tick" : "tick minor"} style={at(xGrade(g))}>{g.toFixed(1).replace(".", ",")}</span>
+        ))}
+      </div>
+    </div>
   );
 }

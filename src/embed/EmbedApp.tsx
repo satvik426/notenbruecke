@@ -11,7 +11,7 @@ import { UniversityList } from "../components/check/UniversityList";
 import { assess } from "../engine/assess";
 import { boardById } from "../engine/boards";
 import { countryById } from "../engine/countries";
-import { CHECKED } from "../engine/sources";
+import { checkedOn } from "../engine/sources";
 import { Partner } from "../partners";
 import { DEFAULTS, SavedState } from "../savedState";
 import { LeadForm } from "./LeadForm";
@@ -68,7 +68,7 @@ export function EmbedApp({ partner, page }: { partner: Partner; page: string }) 
   };
 
   const { routes } = result;
-  const country = countryById(state.country).name;
+  const country = countryById(state.country).phrase;
   const locked = partner.gate && !sent;
 
   return (
@@ -112,7 +112,7 @@ export function EmbedApp({ partner, page }: { partner: Partner; page: string }) 
               {!locked && (
                 <>
                   <NextSteps steps={result.steps} />
-                  <GradeTargets targets={result.targets} />
+                  <GradeTargets targets={result.targets} country={state.country} />
                   {result.verdicts.length > 0 && (
                     <UniversityList verdicts={result.verdicts}
                       showStudienkollegNote={routes.find((r) => r.id === "studienkolleg")?.status !== "no"} />
@@ -126,7 +126,7 @@ export function EmbedApp({ partner, page }: { partner: Partner; page: string }) 
       </div>
 
       <footer className="embed-foot">
-        Guidance, not an admission decision: each university decides admission. Rules last checked {CHECKED}.{" "}
+        Guidance, not an admission decision: each university decides admission. Rules for {country} last checked {checkedOn(state.country)}.{" "}
         <a href="/#/method" target="_blank" rel="noopener">Method and sources</a>
       </footer>
     </div>

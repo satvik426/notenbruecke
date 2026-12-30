@@ -21,7 +21,7 @@ body.embed {
 .embed-page { max-width: 1120px; margin: 0 auto; padding: 20px; background: #fff; }
 .embed-head h1 { font-size: clamp(27px, 4.4vw, 40px); line-height: 1.12; margin: 0 0 12px; max-width: 22ch; text-wrap: balance; }
 .embed-head .lede { font-size: 16px; margin-bottom: 20px; }
-.embed-head .segmented { width: max-content; max-width: 100%; box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--raised); }
+.embed-head .countries-set { box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--raised); }
 .embed-name { margin: 0 0 18px; font-weight: 650; color: var(--accent); }
 .embed-logo { display: block; height: 40px; width: auto; max-width: 220px; margin-bottom: 18px; }
 .preview-note { margin: 0 0 18px; padding: 8px 12px; border-radius: 8px; background: var(--raised); color: var(--ink-soft); font-size: 14px; }
@@ -30,7 +30,7 @@ body.embed {
 .embed .results { gap: 32px; }
 .embed .hero-result { padding: 22px 24px; grid-template-columns: minmax(150px, 190px) 1fr; gap: 10px 28px; }
 .embed .grade { font-size: 76px; font-weight: 650; letter-spacing: -0.04em; }
-.embed .hero-aside p { font-size: 18px; }
+.embed .hero-rule { font-size: 18px; }
 .embed .stamp { transform: none; animation: none; }
 
 .lead { border-radius: var(--r-card); padding: 24px; background: var(--accent-wash); }
@@ -50,7 +50,4 @@ body.embed {
 @media (max-width: 860px) {
   .embed-page { padding: 16px; }
   .embed .hero-result { grid-template-columns: 1fr; padding: 20px; }
-}
-@media (max-width: 520px) {
-  .embed-head .segmented { width: 100%; }
 }

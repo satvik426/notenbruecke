@@ -3,20 +3,23 @@ name: Check, and forward GitHub Pages
 on:
   push:
     branches: [main]
+  # Dependency updates and other proposals are tested before they can be merged.
+  pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -26,19 +29,27 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm audit --audit-level=high --omit=dev
-      - run: npm run typecheck
-      - run: npm test
-      # The app is served by Cloudflare (wrangler.jsonc); this build only proves it still compiles.
+      # The build tools run on our machines, so they are audited like everything else.
+      - run: npm audit --audit-level=high
+      - run: npm audit signatures
+      # Type check and tests run first, as part of the build. The app itself is served by Cloudflare (wrangler.jsonc).
       - run: npm run build
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: deploy/github-pages
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job may publish, and it runs none of our own or our dependencies' code.
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -12,8 +12,8 @@ interface Props<T extends string> {
   options: ChoiceOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** "list" stacks full-width rows; "chips" lays short options out inline. */
-  layout?: "list" | "chips";
+  /** "list" stacks full-width rows; "grid" pairs short ones; "chips" lays them out inline. */
+  layout?: "list" | "grid" | "chips";
 }
 
 /**
@@ -29,7 +29,7 @@ export function ChoiceList<T extends string>({ legend, options, value, onChange,
         {options.map((o) => (
           <label key={o.value} className={`choice${value === o.value ? " is-selected" : ""}`}>
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
-            {layout === "list" && <span className="choice-dot" aria-hidden="true" />}
+            {layout !== "chips" && <span className="choice-dot" aria-hidden="true" />}
             <span className="choice-body">
               <span className="choice-label">{o.label}</span>
               {o.detail && <span className="choice-detail">{o.detail}</span>}

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PARTNERS } from "../src/partners";
-import worker from "./index";
+import worker, { networkOf } from "./index";
 
 const HOST = "https://tool.example";
 const agency = {
@@ -108,5 +108,65 @@ describe("lead form", () => {
   it("reports a missing lead address, and never logs personal data", async () => {
     expect((await post(good, {}, env({ LEADS_NORTH_WAY: undefined }))).status).toBe(502);
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("asha");
+  });
+});
+
+describe("abuse", () => {
+  const sent = () => JSON.parse((hook.mock.calls.at(-1) as [string, RequestInit])[1].body as string);
+
+  it.each(["=1+1@evil.example", "+1@evil.example", "-1@evil.example", "@x.example", "a b@x.example", "a@x", "a@x..example"])(
+    "refuses an address that a sheet could run or nobody can own: %s", async (email) => {
+      expect((await post({ ...good, email })).status).toBe(422);
+    });
+  it.each(["asha.rao+uni@mail.example.co.in", "o'neil@example.com", "_a@example.org", "\u0906\u0936\u093e@example.com"])("accepts a real address: %s", async (email) => {
+    expect((await post({ ...good, email })).status).toBe(200);
+  });
+  it.each(["https://evil.example/login", "https://northway.example.evil.example/", "https://evilnorthway.example/", "javascript:alert(1)"])(
+    "drops a planted page address: %s", async (page) => {
+      await post({ ...good, page });
+      expect(sent().page).toBe("");
+    });
+  it("stops reading an oversized body early, with or without a declared length", async () => {
+    let pulled = 0;
+    const body = new ReadableStream({ pull(c) { pulled++; c.enqueue(new Uint8Array(8_192)); if (pulled > 500) c.close(); } });
+    const r = await worker.fetch(new Request(`${HOST}/api/lead`, {
+      method: "POST", headers: { Origin: HOST, "Content-Type": "application/json" }, body, duplex: "half",
+    } as RequestInit), env());
+    expect(r.status).toBe(413);
+    expect(pulled).toBeLessThan(10);
+    expect((await post("{}", { "Content-Length": "999999" })).status).toBe(413);
+  });
+  it("counts every request per network before doing any work, then leads per agency", async () => {
+    const keys: string[] = [];
+    const limiter = (name: string) => ({ limit: async ({ key }: { key: string }) => { keys.push(`${name} ${key}`); return { success: true }; } });
+    await post(good, { "CF-Connecting-IP": "2001:db8:0:7::1" }, env({ REQUEST_LIMIT: limiter("any"), LEAD_LIMIT: limiter("lead"), AGENCY_LIMIT: limiter("agency") }));
+    expect(keys).toEqual(["any 2001:db8:0:7::/64", "lead north-way:2001:db8:0:7::/64", "agency north-way"]);
+    const full = { limit: async () => ({ success: false }) };
+    expect((await post("{", {}, env({ REQUEST_LIMIT: full }))).status).toBe(429);
+    expect((await post(good, {}, env({ AGENCY_LIMIT: full }))).status).toBe(429);
+  });
+  it("treats one IPv6 network as one visitor", () => {
+    expect(networkOf("2001:0db8:0001:0002:ffff::9")).toBe(networkOf("2001:db8:1:2:1:2:3:4"));
+    expect(networkOf("::1")).toBe("0:0:0:0::/64");
+    expect(networkOf("203.0.113.9")).toBe("203.0.113.9");
+  });
+  it("keeps working when the limiter fails, and hides unexpected errors", async () => {
+    expect((await post(good, {}, env({ LEAD_LIMIT: { limit: async () => { throw new Error("down"); } } }))).status).toBe(200);
+    const r = await worker.fetch(new Request(`${HOST}/x`), env({ ASSETS: { fetch: async () => { throw new Error("secret detail"); } } }));
+    expect(r.status).toBe(500);
+    expect(await r.text()).not.toContain("secret");
+  });
+  it("refuses a request the browser marks as coming from another site", async () => {
+    expect((await post(good, { "Sec-Fetch-Site": "cross-site" })).status).toBe(403);
+  });
+  it("puts the security headers on every answer it writes itself, and sends http to https", async () => {
+    for (const path of ["/api/lead", "/api/x", "/embed/nobody", "/embed/north-way"]) {
+      const { headers } = await worker.fetch(new Request(HOST + path), env());
+      expect(headers.get("Strict-Transport-Security")).toContain("max-age");
+      expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
+      expect(headers.get("Content-Security-Policy")).toContain("frame-ancestors");
+    }
+    const r = await worker.fetch(new Request("http://tool.example/embed/demo"), env());
+    expect([r.status, r.headers.get("Location")]).toEqual([308, "https://tool.example/embed/demo"]);
   });
 });

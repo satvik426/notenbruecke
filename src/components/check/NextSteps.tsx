@@ -1,11 +1,11 @@
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import { Step } from "../../engine/nextSteps";
 import { useClipboard } from "../../hooks/useClipboard";
 import { useFlip } from "../../hooks/useFlip";
 
 const LINK_LABEL = { idle: "Copy link to this result", copied: "Link copied", failed: "Copy failed" } as const;
 
-export function NextSteps({ steps, shareUrl }: { steps: Step[]; shareUrl?: () => string }) {
+export const NextSteps = memo(function NextSteps({ steps, shareUrl }: { steps: Step[]; shareUrl?: () => string }) {
   const { status, copy } = useClipboard();
   const list = useRef<HTMLOListElement>(null);
   useFlip(list, [steps.map((s) => s.title).join()]);
@@ -30,4 +30,4 @@ export function NextSteps({ steps, shareUrl }: { steps: Step[]; shareUrl?: () =>
       </ol>
     </section>
   );
-}
+});

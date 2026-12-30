@@ -1,23 +1,28 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ComponentType, useEffect, useRef, useState } from "react";
 import { CheckPage } from "./pages/CheckPage";
-import { TablePage } from "./pages/TablePage";
-import { MethodPage } from "./pages/MethodPage";
-import { CHECKED } from "./engine/sources";
 import { Logo } from "./components/Logo";
+import { useSlidingFill } from "./hooks/useSlidingFill";
+import { sharedCode } from "./share";
 
 type Route = "check" | "table" | "method";
 type Theme = "system" | "light" | "dark";
 
 const ROUTES: { id: Route; href: string; label: string; short: string; title: string }[] = [
-  { id: "check", href: "#/", label: "Eligibility check", short: "Check", title: "Notenbrücke | Class XII marks to Germany, Lithuania and Italy" },
+  { id: "check", href: "#/", label: "Eligibility check", short: "Check", title: "Notenbrücke | Class XII marks to a Bachelor's in Europe" },
   { id: "table", href: "#/table", label: "Conversion table", short: "Table", title: "Conversion table | Notenbrücke" },
   { id: "method", href: "#/method", label: "Method and sources", short: "Method", title: "Method and sources | Notenbrücke" },
 ];
 
+/** The check opens at once; the other two pages are fetched while the browser is idle. */
+const LOAD: Record<Route, () => Promise<ComponentType>> = {
+  check: async () => CheckPage,
+  table: async () => (await import("./pages/TablePage")).TablePage,
+  method: async () => (await import("./pages/MethodPage")).MethodPage,
+};
+
 const THEME_KEY = "notenbruecke:theme";
 const NEXT_THEME: Record<Theme, Theme> = { system: "light", light: "dark", dark: "system" };
 const THEME_LABEL: Record<Theme, string> = { system: "Auto", light: "Light", dark: "Dark" };
-
 function parseRoute(): Route {
   const h = window.location.hash.replace(/^#\/?/, "");
   return h === "table" || h === "method" ? h : "check";
@@ -33,34 +38,43 @@ function loadTheme(): Theme {
 }
 
 export function Shell() {
-  const [route, setRoute] = useState<Route>(parseRoute);
+  const [{ route, Page }, setView] = useState<{ route: Route; Page: ComponentType | null }>(() => {
+    const first = parseRoute();
+    return { route: first, Page: first === "check" ? CheckPage : null };
+  });
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const mainRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
 
-  // The glass highlight slides to the current page; it is sized from the link itself.
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    const place = () => {
-      const a = nav?.querySelector<HTMLElement>('a[aria-current="page"]');
-      if (!nav || !a) return;
-      nav.style.setProperty("--pill-x", `${a.offsetLeft}px`);
-      nav.style.setProperty("--pill-w", `${a.offsetWidth}px`);
-      // The first placement jumps into position; only later changes slide.
-      if (!nav.dataset.ready) requestAnimationFrame(() => { nav.dataset.ready = "1"; });
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [route]);
+  useSlidingFill(navRef, fillRef, 'a[aria-current="page"]', route);
 
   useEffect(() => {
+    let current = true;
+    const open = async (animate: boolean) => {
+      const next = parseRoute();
+      let Page: ComponentType;
+      try {
+        Page = await LOAD[next]();
+      } catch {
+        // After a new release the old page files are gone; a reload fetches the current ones.
+        if (animate && navigator.onLine) window.location.reload();
+        return;
+      }
+      // Another link may have been pressed while this page was loading.
+      if (!current || next !== parseRoute()) return;
+      setView({ route: next, Page });
+      if (animate) window.scrollTo(0, 0);
+    };
+    if (parseRoute() !== "check") open(false);
     const onHash = () => {
-      setRoute(parseRoute());
-      window.scrollTo(0, 0);
+      // A share link pasted into an open tab only changes the hash; a reload reads it.
+      if (sharedCode(window.location.hash, "")) window.location.reload();
+      else open(true);
     };
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    const idle = window.setTimeout(() => { LOAD.table(); LOAD.method(); }, 2500);
+    return () => { current = false; window.removeEventListener("hashchange", onHash); window.clearTimeout(idle); };
   }, []);
 
   useEffect(() => {
@@ -105,7 +119,7 @@ export function Shell() {
             <span className="brand-name">Notenbrücke</span>
           </a>
           <nav aria-label="Main" ref={navRef} className="glass">
-            <span className="nav-pill" aria-hidden="true" />
+            <span className="fill" ref={fillRef} aria-hidden="true" />
             {ROUTES.map((r) => (
               <a key={r.id} href={r.href} aria-current={route === r.id ? "page" : undefined}>
                 <span className="label-long">{r.label}</span>
@@ -124,18 +138,14 @@ export function Shell() {
       </header>
 
       <main id="main" ref={mainRef} tabIndex={-1}>
-        <div className="view" key={route}>
-          {route === "check" && <CheckPage />}
-          {route === "table" && <TablePage />}
-          {route === "method" && <MethodPage />}
-        </div>
+        {Page && <Page />}
       </main>
 
       <footer className="site-footer">
         <div className="footer-inner">
           <p>
             Guidance, not an admission decision. Each university decides admission, and in Germany APS India verifies documents first.
-            Rules last checked {CHECKED}. <a href="#/method">See the method and sources.</a>{" "}
+            <a href="#/method">See the method, the sources and when each country was last checked.</a>{" "}
             Run an agency? <a href="/agencies">Put this check on your website.</a>
           </p>
         </div>

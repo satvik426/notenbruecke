@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULTS, newRowId, sanitizeState } from "./savedState";
-import { decodeState, encodeState } from "./share";
+import { decodeState, encodeState, sharedCode, shareLink } from "./share";
 
 describe("sanitizeState", () => {
   it("falls back to defaults for junk", () => {
@@ -73,12 +73,34 @@ describe("country fields", () => {
     expect([back.country, back.english, back.italian]).toEqual(["lt", "b2", "B1"]);
   });
 
+  it("round-trips the fields added for France and the Netherlands", () => {
+    const state = { ...DEFAULTS, country: "nl" as const, english: "ielts65" as const, french: "B2" as const, topGrades: "yes" as const };
+    const back = sanitizeState(decodeState(encodeState(state)));
+    expect([back.country, back.english, back.french, back.topGrades]).toEqual(["nl", "ielts65", "B2", "yes"]);
+  });
+
   it("falls back to Germany and no language proof for unknown values", () => {
-    const s = sanitizeState({ country: "fr", english: "<img>", italian: "C2" });
-    expect([s.country, s.english, s.italian]).toEqual(["de", "none", "none"]);
+    const s = sanitizeState({ country: "xx", english: "<img>", italian: "C2", french: "C9", topGrades: true });
+    expect([s.country, s.english, s.italian, s.french, s.topGrades]).toEqual(["de", "none", "none", "none", "unsure"]);
   });
 
   it("opens progress saved before countries existed as Germany", () => {
     expect(sanitizeState({ board: "cbse", overall: "80" }).country).toBe("de");
+  });
+});
+
+describe("share links", () => {
+  const link = shareLink("https://tool.example/", { ...DEFAULTS, overall: "81", mode: "overall" });
+
+  it("keep the marks behind the #, where no server sees them", () => {
+    const url = new URL(link);
+    expect(url.search).toBe("");
+    expect(sanitizeState(decodeState(sharedCode(url.hash, url.search)!)).overall).toBe("81");
+  });
+  it("still open when they were made the old way", () => {
+    expect(sharedCode("#/", `?r=${encodeState({ overall: "70" })}`)).toBe(encodeState({ overall: "70" }));
+  });
+  it("ignore other pages and malformed codes", () => {
+    for (const hash of ["", "#/", "#/table", "#/?r=", "#/?r=<script>", "#/?r=a%20b", `#/?r=${"a".repeat(17_000)}`]) expect(sharedCode(hash, "")).toBeNull();
   });
 });

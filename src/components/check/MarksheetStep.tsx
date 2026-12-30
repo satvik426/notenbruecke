@@ -1,10 +1,11 @@
-import { useRef } from "react";
+import { KeyboardEvent, useRef } from "react";
 import { Assessment, isValidRow } from "../../engine/assess";
 import { BOARDS, boardById } from "../../engine/boards";
 import { useFlip } from "../../hooks/useFlip";
 import { newRowId, SavedState, SubjectRow } from "../../savedState";
 import { ChoiceList } from "../ChoiceList";
 import { NumberInput } from "../NumberInput";
+import { PillToggle } from "../PillToggle";
 
 const MAX_ROWS = 15;
 
@@ -35,15 +36,16 @@ export function MarksheetStep({ state, result, update, onRemoveRow, onReset }: P
 
       <ChoiceList
         legend="Board"
+        layout="grid"
         value={state.board}
         onChange={(id) => update({ board: id, nmin: boardById(id).nmin })}
-        options={BOARDS.map((b) => ({ value: b.id, label: b.name, tag: germany ? `Pass ${b.nmin}%` : undefined }))}
+        options={BOARDS.map((b) => ({ value: b.id, label: b.short }))}
       />
       {germany && (
         <>
           <p className="hint">{board.note}</p>
-          <label className="field narrow">
-            <span>Pass mark (%)</span>
+          <label className="field inline">
+            <span>Pass mark on your marksheet (%)</span>
             <NumberInput min={1} max={99} value={state.nmin} aria-invalid={!result.nminValid}
               onValueChange={(nmin) => update({ nmin })} />
           </label>
@@ -51,10 +53,8 @@ export function MarksheetStep({ state, result, update, onRemoveRow, onReset }: P
         </>
       )}
 
-      <div className="toggle" role="radiogroup" aria-label="How to enter marks">
-        <button role="radio" aria-checked={state.mode === "subjects"} onClick={() => update({ mode: "subjects" })}>By subject</button>
-        <button role="radio" aria-checked={state.mode === "overall"} onClick={() => update({ mode: "overall" })}>Overall %</button>
-      </div>
+      <PillToggle label="How to enter marks" value={state.mode} onChange={(mode) => update({ mode })}
+        options={[{ value: "subjects", label: "By subject" }, { value: "overall", label: "Overall %" }]} />
 
       {state.mode === "subjects" ? (
         <table className="marks">
@@ -73,6 +73,7 @@ export function MarksheetStep({ state, result, update, onRemoveRow, onReset }: P
                   <td><input aria-label={`Subject ${i + 1} name`} value={row.name} maxLength={60}
                     onChange={(e) => setRow(row.id, { name: e.target.value })} /></td>
                   <td><NumberInput aria-label={`${label} marks`} min={0} value={row.marks} aria-invalid={bad}
+                    enterKeyHint={i < state.subjects.length - 1 ? "next" : "done"} data-marks onKeyDown={nextOnEnter}
                     onValueChange={(marks) => setRow(row.id, { marks })} /></td>
                   <td><NumberInput aria-label={`${label} maximum`} min={1} value={row.max} aria-invalid={bad && !(row.max > 0)}
                     onValueChange={(max) => setRow(row.id, { max })} /></td>
@@ -87,14 +88,19 @@ export function MarksheetStep({ state, result, update, onRemoveRow, onReset }: P
                 onClick={() => update({ subjects: [...state.subjects, { id: newRowId(), name: "", marks: NaN, max: 100 }] })}>
                 Add a subject
               </button>
-              {result.totals && (
-                <span className="marks-total">{fmt(result.totals.got)} of {fmt(result.totals.max)} marks</span>
-              )}
             </td></tr>
+            {result.totals && (
+              <tr className="total">
+                <th scope="row">Total{result.percentage !== null && <span className="total-share">{result.percentage.toFixed(2)}%</span>}</th>
+                <td>{fmt(result.totals.got)}</td>
+                <td>{fmt(result.totals.max)}</td>
+                <td />
+              </tr>
+            )}
           </tfoot>
         </table>
       ) : (
-        <label className="field narrow">
+        <label className="field inline">
           <span>Overall percentage</span>
           <input type="number" inputMode="decimal" min={0} max={100} step="0.01" value={state.overall}
             aria-invalid={result.overallOutOfRange} onChange={(e) => update({ overall: e.target.value })} />
@@ -111,6 +117,15 @@ export function MarksheetStep({ state, result, update, onRemoveRow, onReset }: P
       )}
     </section>
   );
+}
+
+/** Enter goes to the next subject's marks, so a whole marksheet can be typed without the mouse. */
+function nextOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  const fields = [...event.currentTarget.closest("table")!.querySelectorAll<HTMLInputElement>("input[data-marks]")];
+  const next = fields[fields.indexOf(event.currentTarget) + 1];
+  if (next) { next.focus(); next.select(); } else event.currentTarget.blur();
 }
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));

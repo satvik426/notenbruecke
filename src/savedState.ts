@@ -4,6 +4,8 @@ import { FIELDS, FieldId } from "./engine/fields";
 import { GermanLevel } from "./engine/eligibility";
 import { COUNTRIES, CountryId } from "./engine/countries";
 import { ENGLISH_PROOFS, EnglishProof, ITALIAN_LEVELS, ItalianLevel } from "./engine/abroad";
+import { FRENCH_LEVELS, FrenchLevel } from "./engine/france";
+import { TOP_GRADES, TopGrades } from "./engine/netherlands";
 
 /** A marksheet row with a stable id, so React keeps focus and animation on the right row. */
 export interface SubjectRow extends Subject {
@@ -24,6 +26,8 @@ export interface SavedState {
   german: GermanLevel;
   english: EnglishProof;
   italian: ItalianLevel;
+  french: FrenchLevel;
+  topGrades: TopGrades;
   docs: string[];
 }
 
@@ -38,7 +42,7 @@ export const DEFAULT_SUBJECTS: SubjectRow[] = ["English", "Mathematics", "Physic
 );
 
 export const DEFAULTS: SavedState = {
-  country: "de", english: "none", italian: "none",
+  country: "de", english: "none", italian: "none", french: "none", topGrades: "unsure",
   board: "nios", nmin: 33, mode: "subjects", subjects: DEFAULT_SUBJECTS, overall: "",
   field: "tech", jeeAdvanced: false, oneYearDone: false, oneYearField: "tech", german: "none", docs: [],
 };
@@ -85,6 +89,8 @@ export function sanitizeState(input: unknown): SavedState {
     country: oneOf(o.country, COUNTRIES.map((c) => c.id), DEFAULTS.country),
     english: oneOf(o.english, ENGLISH_PROOFS, DEFAULTS.english),
     italian: oneOf(o.italian, ITALIAN_LEVELS, DEFAULTS.italian),
+    french: oneOf(o.french, FRENCH_LEVELS, DEFAULTS.french),
+    topGrades: oneOf(o.topGrades, TOP_GRADES, DEFAULTS.topGrades),
     board: oneOf(o.board, BOARDS.map((b) => b.id), DEFAULTS.board),
     nmin: num(o.nmin, 1, 99, DEFAULTS.nmin),
     mode: oneOf(o.mode, ["subjects", "overall"] as const, DEFAULTS.mode),
@@ -95,6 +101,6 @@ export function sanitizeState(input: unknown): SavedState {
     oneYearDone: bool(o.oneYearDone),
     oneYearField: oneOf(o.oneYearField, fieldIds, DEFAULTS.oneYearField),
     german: oneOf(o.german, GERMAN_LEVELS, DEFAULTS.german),
-    docs: Array.isArray(o.docs) ? o.docs.filter((d): d is string => typeof d === "string").slice(0, 50) : [],
+    docs: Array.isArray(o.docs) ? o.docs.filter((d): d is string => typeof d === "string").slice(0, 100) : [],
   };
 }

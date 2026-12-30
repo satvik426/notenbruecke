@@ -22,13 +22,13 @@ const SAMPLE: [string, string][] = [
 ];
 
 const PLANS = [
-  { name: "One website", price: "$30", points: ["Your name, logo and colour", "Germany, Lithuania and Italy, or only the ones you cover", "Enquiries to one sheet or CRM"] },
+  { name: "One website", price: "$30", points: ["Your name, logo and colour", "All eleven countries, or only the ones you cover", "Enquiries to one sheet or CRM"] },
   { name: "Up to five websites or offices", price: "$100", points: ["Everything in the first plan", "A separate look for each site", "Each office gets its own enquiries"] },
 ];
 
 const FAQ: [string, string][] = [
   ["Where do the enquiries go?", "Straight to an address you choose: a Google Sheet, Zapier, Make, n8n or a CRM that accepts webhooks. Notenbrücke keeps no copy."],
-  ["We already have a grade calculator.", "The grade is one line of the result. The check also reads the 70% APS rule, the entry routes, 26 German universities and the document list. It also covers the entry rules, steps and documents for Lithuania and Italy."],
+  ["We already have a grade calculator.", "The grade is one line of the result. The check also reads the 70% APS rule, the entry routes, 26 German universities and the document list. It also covers the entry rules, steps and documents for ten more: Ireland, France, the Netherlands, Italy, Austria, Poland, Hungary, Sweden, Finland and Lithuania."],
   ["What happens when a rule changes?", "The rules live in one place, so an update reaches every agency's website at once. Each result shows the date the rules were last checked."],
   ["Does it promise students admission?", "No. Every result says that it is guidance and that the university decides."],
 ];
@@ -61,7 +61,7 @@ export function AgenciesPage() {
 
   const who = name.trim();
   const mail = `mailto:${CONTACT}?subject=${encodeURIComponent(`Notenbrücke trial${who ? ` for ${who}` : ""}`)}&body=${encodeURIComponent(
-    `Agency: ${who}\nWebsite where it should appear: \nCountries: Germany / Lithuania / Italy\nBrand colour: ${color}\nWhere enquiries should go (Google Sheet, Zapier, CRM): \nPrivacy policy link: \n`)}`;
+    `Agency: ${who}\nWebsite where it should appear: \nCountries: Germany / Ireland / France / Netherlands / Italy / Austria / Poland / Hungary / Sweden / Finland / Lithuania\nBrand colour: ${color}\nWhere enquiries should go (Google Sheet, Zapier, CRM): \nPrivacy policy link: \n`)}`;
 
   return (
     <>
@@ -75,7 +75,7 @@ export function AgenciesPage() {
         <header className="masthead">
           <h1>{who ? <>An eligibility check for <em>{who}</em></> : <>An eligibility check on <em>your</em> website</>}</h1>
           <p className="lede">
-            Students enter their Class XII marks on your site and see their routes into Germany, Lithuania or Italy.
+            Students enter their Class XII marks on your site and see their routes into Germany and ten other European countries.
             When they ask for help, you get their contact details with the marks already worked out.
           </p>
         </header>
