@@ -67,9 +67,13 @@ A CBSE student with 423 of 500 marks has 84.60%. With a 33% pass mark the formul
 
 All rules live in [`src/engine/`](src/engine) as plain TypeScript, separate from the interface and covered by tests. [`assess.ts`](src/engine/assess.ts) turns the form into every result in one pure pass, so the components only render. When a rule changes, update the engine and the `CHECKED` date in [`sources.ts`](src/engine/sources.ts), then run `npm test`.
 
+## For agencies
+
+An agency can put the check on its own website with its name, logo and colour. When a student asks for help, their contact details and result go straight to the agency's sheet or CRM. [See the live preview](https://notenbruecke.satwiks409.workers.dev/agencies), or read [how to add an agency](docs/agencies/setup.md).
+
 ## Privacy
 
-Everything runs in the browser. There is no server, account or analytics, and marks never leave the device unless the user copies a share link. The site is served over HTTPS only with strict security headers (Content Security Policy, no framing, no referrer, no camera, microphone or location access), rebuilds saved and shared state from validated fields only, and every change passes a pinned, audited GitHub Actions check.
+On this site everything runs in the browser. There is no account or analytics, and marks never leave the device unless the user copies a share link. In an agency's embed, details are sent only when the student fills in the contact form, agrees and presses send. They pass through a Cloudflare Worker to that agency, and no copy is stored. The site is served over HTTPS only with strict security headers (Content Security Policy, no framing except the agency embed on that agency's domains, no referrer, no camera, microphone or location access), rebuilds saved and shared state from validated fields only, and every change passes a pinned, audited GitHub Actions check.
 
 ## Development
 

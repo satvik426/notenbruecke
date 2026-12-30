@@ -37,4 +37,6 @@ function securityMeta(): Plugin {
 export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
   plugins: [react(), securityMeta()],
+  // The student site, the page agencies embed, and the page that explains it to them.
+  build: { rolldownOptions: { input: ["index.html", "embed.html", "agencies.html"] } },
 });
