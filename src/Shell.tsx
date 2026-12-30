@@ -135,7 +135,8 @@ export function Shell() {
         <div className="footer-inner">
           <p>
             Guidance, not an admission decision. Each university decides admission, and in Germany APS India verifies documents first.
-            Rules last checked {CHECKED}. <a href="#/method">See the method and sources.</a>
+            Rules last checked {CHECKED}. <a href="#/method">See the method and sources.</a>{" "}
+            Run an agency? <a href="/agencies">Put this check on your website.</a>
           </p>
         </div>
       </footer>
